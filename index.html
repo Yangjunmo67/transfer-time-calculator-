@@ -146,8 +146,8 @@ function lineNextStation(stationName,line,terminal,targetName){
    done.add(u);for(const e of graph.get(u)||[]){if(String(e.line)!==String(line)||e.transfer)continue;const nd=best+e.time;if(nd<(dist.get(e.to)??Infinity)){dist.set(e.to,nd);prev.set(e.to,{from:u,time:e.time});}}
   }
  }
- // If the train's destination is missing/aliased, use the graph's route toward the requested destination.
- if(targetName){const route=shortestRoute(stationName,targetName);if(route&&route.ids.length>1){const next=route.ids[1];if(String(next.split('::')[0])===String(line)){const edge=(graph.get(startId)||[]).find(e=>e.to===next&&String(e.line)===String(line));if(edge)return {station:next.split('::').slice(1).join('::'),time:edge.time};}}}
+ // Never infer a train's direction from the requested destination. If its terminal
+ // cannot be resolved on this line, reject it rather than inventing a route.
  return null;
 }
 function buildMovementMap(day,targetName){
