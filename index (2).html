@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>막차 시간 계산기</title>
+<style>
+*{box-sizing:border-box}body{margin:0;padding:24px 14px;background:#0b1220;color:#f4f7ff;font-family:system-ui,sans-serif}main{max-width:780px;margin:auto}.head{margin:20px 0 25px}.tag{color:#83e1c1;font-weight:800;font-size:12px;letter-spacing:.12em}h1{font-size:clamp(28px,6vw,40px);margin:6px 0}.desc{color:#9eacc5;line-height:1.7}.grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}.card{background:#141e30;border:1px solid #2a3952;border-radius:22px;padding:22px}.field{margin:15px 0}.field label{display:block;font-size:13px;color:#c7d2e6;margin-bottom:8px;font-weight:700}input{width:100%;padding:13px;border-radius:12px;border:1px solid #354660;background:#0d1728;color:white;font:inherit}button{width:100%;padding:14px;border:0;border-radius:12px;background:#83e1c1;color:#102033;font-weight:900;font-size:15px;cursor:pointer}.hero{padding:20px;background:#203951;border-radius:16px;margin-bottom:12px}.hero small{color:#b8cce0}.time{font-size:clamp(32px,6vw,44px);font-weight:900;margin:8px 0}.stats{display:grid;grid-template-columns:1fr 1fr;gap:10px}.stat{background:#1b2940;padding:14px;border-radius:13px}.stat span{display:block;color:#9eacc5;font-size:12px;margin-bottom:6px}.stat strong{font-size:20px}.status{margin-top:12px;padding:13px;border-radius:12px;background:#26354c;line-height:1.5;font-size:14px}.good{background:#163b36;color:#a8f2d9}.warn{background:#47391f;color:#ffe0a2}.bad{background:#482832;color:#ffb8c0}.details{color:#9eacc5;font-size:13px;line-height:1.8;margin-top:16px}.foot{color:#71819b;font-size:11px;line-height:1.6;margin-top:20px}@media(max-width:650px){.grid{grid-template-columns:1fr}.card{padding:18px}}
+</style></head><body><main>
+<header class="head"><div class="tag">NIGHT TRANSIT TOOL</div><h1>막차 시간 계산기</h1><p class="desc">막차 출발 시각과 역까지 이동 시간을 입력하면 집에서 몇 시에 출발해야 하는지 계산합니다.</p></header>
+<div class="grid"><section class="card"><h2>이동 정보</h2>
+<div class="field"><label for="last">막차 출발 시각</label><input id="last" type="time" value="23:50"></div>
+<div class="field"><label for="walk">역까지 이동 시간 (분)</label><input id="walk" type="number" min="0" value="15"></div>
+<div class="field"><label for="buffer">여유 시간 (분)</label><input id="buffer" type="number" min="0" value="5"></div>
+<div class="field"><label for="now">현재 시각</label><input id="now" type="datetime-local"></div>
+<p class="desc" style="font-size:12px">현재 시각은 자동 입력됩니다. 다른 날짜·시각으로 바꿔 계산할 수도 있습니다.</p><button id="calc">출발 시간 계산하기</button></section>
+<section class="card" aria-live="polite"><h2>계산 결과</h2><div class="hero"><small>늦어도 이때 출발하세요</small><div class="time" id="leave">--:--</div><small id="date">막차 날짜</small></div>
+<div class="stats"><div class="stat"><span>역 도착 목표</span><strong id="arrive">--:--</strong></div><div class="stat"><span>출발까지 남은 시간</span><strong id="remain">--</strong></div></div><div class="status" id="status">정보를 입력하고 계산하세요.</div><div class="details" id="detail"></div></section></div>
+<p class="foot">※ 입력한 막차 시각을 기준으로 계산합니다. 실제 막차 시각과 평일·주말 운행 여부는 교통기관의 공식 시간표에서 확인하세요.</p></main>
+<script>
+const $=x=>document.getElementById(x),p=n=>String(n).padStart(2,'0'),f=d=>p(d.getHours())+':'+p(d.getMinutes());
+function setNow(){let d=new Date();d.setSeconds(0,0);$('now').value=d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate())+'T'+f(d)}
+function calc(){let t=$('last').value,w=Number($('walk').value),b=Number($('buffer').value),n=new Date($('now').value);if(!t||!$('now').value||w<0||b<0||!Number.isFinite(w)||!Number.isFinite(b)){ $('status').className='status bad';$('status').textContent='시각과 분 단위를 올바르게 입력하세요.';return}
+let [h,m]=t.split(':').map(Number),last=new Date(n);last.setHours(h,m,0,0);if(last<=n)last.setDate(last.getDate()+1);
+let arrive=new Date(last-b*60000),leave=new Date(arrive-w*60000),d=Math.floor((leave-n)/60000);
+$('leave').textContent=f(leave);$('arrive').textContent=f(arrive);$('date').textContent=last.getFullYear()+'. '+p(last.getMonth()+1)+'. '+p(last.getDate())+' 막차 기준';$('remain').textContent=d<0?'시간 지남':d>=60?Math.floor(d/60)+'시간 '+d%60+'분':d+'분';
+let s=$('status');if(d>30){s.className='status good';s.textContent='시간 여유가 있습니다. 계산된 출발 마감 시간보다 늦지 않게 출발하세요.'}else if(d>=0){s.className='status warn';s.textContent='출발 시간이 가까워요. 바로 이동할 준비를 하세요.'}else{s.className='status bad';s.textContent='출발 마감 시간이 지났습니다. 다음 운행 시간표를 확인하세요.'}
+$('detail').innerHTML='<b>계산 과정</b><br>막차 '+f(last)+' − 여유 '+b+'분 = 역 도착 목표 '+f(arrive)+'<br>역 도착 목표 '+f(arrive)+' − 이동 '+w+'분 = 출발 마감 '+f(leave)}
+setNow();['calc','last','walk','buffer','now'].forEach(id=>$(id).addEventListener(id==='calc'?'click':id==='last'||id==='now'?'change':'input',calc));calc();
+</script></body></html>
