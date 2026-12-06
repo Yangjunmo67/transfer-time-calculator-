@@ -235,8 +235,8 @@ function calc(){
  else if(mins>=0)setStatus('warn','출발이 가까워요. 환승 5분을 적용했지만 역간 이동시간은 추정값입니다.');
  else setStatus('bad','계산된 집 출발 시각이 지났습니다. 더 이른 시간표 또는 다른 운행일을 확인하세요.');
  const path=result.path||[];let routeText='<b>시간표 연결 경로</b><br>';
- routeText+=path.map((p,i)=>{if(i&&path[i-1].station===p.station&&path[i-1].line!==p.line)return '<span class="transfer">환승 · '+p.station+' (5분)</span>';return p.station+' ('+p.line+'호선)'+(i===0?' · '+displayAbsTime($('serviceDate').value,result.departure)+' 출발':'');}).join(' → ');
- routeText+='<br><br><b>계산</b><br>광운대역 출발 '+displayAbsTime($('serviceDate').value,result.departure)+' → 어린이대공원역 도착 예상 '+displayAbsTime($('serviceDate').value,result.arrival)+' · 총 '+Math.round(result.elapsed)+'분 (환승 5분씩 포함)';
+ routeText+=path.map((p,i)=>{if(i&&path[i-1].station===p.station&&path[i-1].line!==p.line)return '<span class="transfer">환승 · '+p.station+' (5분)</span>';return p.station+' ('+lineLabel(p.line)+')'+(i===0?' · '+displayAbsTime($('serviceDate').value,result.departure)+' 출발':'');}).join(' → ');
+ routeText+='<br><br><b>계산</b><br>'+result.from+'역 출발 '+displayAbsTime($('serviceDate').value,result.departure)+' → '+result.to+'역 도착 예상 '+displayAbsTime($('serviceDate').value,result.arrival)+' · 총 '+Math.round(result.elapsed)+'분 (환승 5분씩 포함)';
  routeText+='<br><br><b>집 출발 권장</b><br>'+fmt(homeLeave)+' (출발역까지 '+walk+'분 + 안전 여유 '+buffer+'분)';
  $('route').innerHTML=routeText;
 }
