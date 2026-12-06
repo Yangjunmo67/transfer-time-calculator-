@@ -208,10 +208,24 @@ function runCandidate(candidate,from,to,day,movementMap){
  }
 }
 function findLatestFeasibleTrain(from,to,day,deadlineMinutes){
- const candidates=stationDepartures(from,null,day).filter(x=>x.minutes<deadlineMinutes).sort((a,b)=>b.minutes-a.minutes);
+ // Evaluate every feasible first train. The objective is minimum elapsed journey
+ // time (arrival - departure), not the latest possible departure or fewest transfers.
+ const candidates=stationDepartures(from,null,day)
+  .filter(x=>x.minutes<deadlineMinutes)
+  .sort((a,b)=>a.minutes-b.minutes);
  const movementMap=buildMovementMap(day,to);
- for(const candidate of candidates){const result=runCandidate(candidate,from,to,day,movementMap);if(result&&result.arrival<=deadlineMinutes)return result;}
- return null;
+ let best=null;
+ for(const candidate of candidates){
+  const result=runCandidate(candidate,from,to,day,movementMap);
+  if(!result||result.arrival>deadlineMinutes)continue;
+  if(!best ||
+     result.elapsed<best.elapsed ||
+     (result.elapsed===best.elapsed && result.departure>best.departure) ||
+     (result.elapsed===best.elapsed && result.departure===best.departure && result.arrival<best.arrival)){
+   best=result;
+  }
+ }
+ return best;
 }
 function absoluteTime(date,minutes){const d=new Date(date+'T00:00:00');d.setMinutes(minutes);return d;}
 function displayAbsTime(date,minutes){const d=absoluteTime(date,minutes);return fmt(d)+(d.getDate()!==new Date(date+'T00:00:00').getDate()?' (+1일)':'');}
