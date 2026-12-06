@@ -121,7 +121,7 @@ function stationDepartures(stationName,lineFilter,day){
   for(const [key,list] of Object.entries(station)){
    const m=key.match(/^(.+?)_(DAY|SAT|END)_(UP|DOWN|IN|OUT)$/);
    if(!m||!Array.isArray(list)||m[2]!==day||(lineFilter&&graphLineCode(m[1])!==String(lineFilter)))continue;
-   const line=normLine(m[1]);
+   const line=graphLineCode(m[1]);
    if(!(nodesByName.get(stationName)||[]).some(n=>String(n.line)===line))continue;
    for(const item of list){const minutes=timeMinutes(item&&item.t);if(!Number.isFinite(minutes))continue;
     out.push({line,day,dir:m[3],minutes,terminal:String(item.d||'').trim(),train:String(item.no||''),express:String(item.e||'')==='1'});
