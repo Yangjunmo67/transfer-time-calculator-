@@ -166,7 +166,7 @@ function lineStationIdsByName(value,line){
 function lineNextStation(stationName,line,terminal,targetName){
  const startId=String(line)+'::'+stationName;
  let targets=lineStationIdsByName(terminal,line);
- if(!targets.length&&targetName)targets=lineStationIdsByName(targetName,line);
+ /* Terminal cannot be resolved: reject this train rather than guessing its direction from the requested destination. */
  const targetSet=new Set(targets);if(targetSet.has(startId))return null;
  if(targetSet.size){
   const dist=new Map([[startId,0]]),prev=new Map(),done=new Set();
