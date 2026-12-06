@@ -241,7 +241,7 @@ function populateDirections(){
 }
 function populateActualTrains(){
  const line=$('trainLine').value,dir=$('trainDirection').value,day=$('dayType').value;const rows=targetRows.filter(r=>r.day===day&&r.line===line&&r.dir===dir).sort((a,b)=>timeMinutes(a.dep)-timeMinutes(b.dep));const select=$('deadline');
- select.innerHTML='<option value="">실제 출발열차 선택</option>'+rows.map((r,i)=>{const label=showTime(r.dep)+' · '+({UP:'상행',DOWN:'하행',IN:'내선',OUT:'외선'}[r.dir]||r.dir)+' · 행선지 '+(r.to||'미기재')+' · '+(r.express==='1'?'급행':'일반');return '<option value="'+i+'">'+label+'</option>';}).join('');select.disabled=!rows.length;select._rows=rows;if(rows.length)select.value=String(rows.length-1);
+ select.innerHTML='<option value="">실제 출발열차 선택</option>'+rows.map((r,i)=>{const label=showTime(r.dep)+' · '+({UP:'상행',DOWN:'하행',IN:'내선',OUT:'외선'}[r.dir]||r.dir)+' · 행선지 '+(r.to||'미기재')+' · '+(r.express==='1'?'급행':'일반');return '<option value="'+i+'">'+label+'</option>';}).join('');select.disabled=!rows.length;select._rows=rows.map(r=>({...r,minutes:timeMinutes(r.dep)}));if(rows.length)select.value=String(rows.length-1);
 }
 function applySelectedTrain(){
  const select=$('deadline');if(!select.value){select.dataset.datetime='';select.dataset.result='';autoSelectLastTrain();calc();return;}
