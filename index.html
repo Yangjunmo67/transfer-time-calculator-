@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0b1020">
+<title>막차 시간 계산기</title>
+<style>
+:root{color-scheme:dark;--bg:#090e1b;--panel:rgba(19,27,48,.82);--line:rgba(164,184,231,.14);--text:#f4f6ff;--muted:#a1aecb;--mint:#8df3d0;--violet:#a79aff}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;padding:34px 18px 28px;color:var(--text);font-family:Inter,"Pretendard","Apple SD Gothic Neo",system-ui,sans-serif;background:radial-gradient(ellipse at 12% 0%,rgba(94,83,196,.23),transparent 35%),radial-gradient(ellipse at 90% 25%,rgba(43,181,158,.14),transparent 32%),var(--bg)}
+main{width:min(1060px,100%);margin:0 auto}
+.topbar{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:54px}
+.brand{display:flex;align-items:center;gap:12px;font-weight:800;letter-spacing:-.03em}
+.brandmark{width:42px;height:42px;border-radius:14px;display:grid;place-items:center;background:linear-gradient(145deg,#a99cff,#7ee8d1);color:#11172b;box-shadow:0 8px 30px #8c8af333}
+.brandmark svg{width:23px;height:23px}
+.pill{font-size:12px;font-weight:700;letter-spacing:.08em;color:#c7d1ed;border:1px solid var(--line);background:#ffffff06;border-radius:999px;padding:9px 13px}
+.intro{max-width:690px;margin-bottom:30px}
+.eyebrow{display:flex;align-items:center;gap:9px;color:var(--mint);font-size:11px;font-weight:900;letter-spacing:.18em;text-transform:uppercase}
+.eyebrow:before{content:"";width:22px;height:2px;background:var(--mint);border-radius:3px}
+h1{font-size:clamp(34px,6vw,58px);line-height:1.12;letter-spacing:-.055em;margin:14px 0 15px;font-weight:850}
+h1 span{background:linear-gradient(100deg,var(--mint),#b8b0ff 80%);-webkit-background-clip:text;background-clip:text;color:transparent}
+.lead{margin:0;color:var(--muted);font-size:15px;line-height:1.8}
+.layout{display:grid;grid-template-columns:minmax(0, .92fr) minmax(0,1.08fr);gap:18px;align-items:stretch}
+.panel{border:1px solid var(--line);background:var(--panel);backdrop-filter:blur(16px);border-radius:26px;padding:28px;box-shadow:0 22px 70px #0002}
+.panel-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:24px}
+.panel-head h2{margin:0;font-size:17px;letter-spacing:-.02em}
+.step{font-size:11px;color:#8d9bbd;font-weight:800;letter-spacing:.12em}
+.field{margin:0 0 19px}
+label{display:block;font-size:12px;font-weight:750;color:#c6d0e8;margin:0 0 9px}
+.input-wrap{position:relative}
+input{width:100%;min-height:51px;padding:13px 15px;border:1px solid #34415f;border-radius:14px;background:#0c1427;color:#f7f8ff;font:inherit;font-size:15px;outline:none;transition:border .18s,box-shadow .18s}
+input:focus{border-color:#8eecd0;box-shadow:0 0 0 3px #8eecd01a}
+input::-webkit-calendar-picker-indicator{opacity:.75;cursor:pointer}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:13px}
+.helper{margin:2px 0 22px;color:#8290b0;font-size:12px;line-height:1.7}
+button{width:100%;border:0;border-radius:15px;padding:16px 18px;background:linear-gradient(100deg,#91f0d1,#b0a6ff);color:#10172b;font:inherit;font-size:14px;font-weight:900;cursor:pointer;box-shadow:0 10px 28px #91f0d11c;transition:transform .18s,filter .18s}
+button:hover{filter:brightness(1.06);transform:translateY(-1px)}
+button:active{transform:translateY(0)}
+.result-panel{position:relative;overflow:hidden;background:linear-gradient(145deg,rgba(28,40,69,.94),rgba(18,27,48,.9));}
+.result-panel:before{content:"";position:absolute;width:240px;height:240px;border-radius:50%;background:#8ef1d018;filter:blur(3px);right:-90px;top:-110px;pointer-events:none}
+.result-panel>*{position:relative}
+.result-label{color:#aebbd8;font-size:12px;font-weight:750}
+.result-time{font-size:clamp(43px,7vw,66px);font-weight:900;letter-spacing:-.06em;line-height:1.15;margin:10px 0 8px;font-variant-numeric:tabular-nums}
+.result-time em{font-style:normal;color:var(--mint)}
+.result-date{color:#9ba9c8;font-size:12px}
+.result-divider{height:1px;background:var(--line);margin:25px 0 20px}
+.metrics{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.metric{padding:17px 16px;border:1px solid #ffffff0b;border-radius:17px;background:#ffffff06}
+.metric-label{display:block;color:#9eaccb;font-size:11px;font-weight:700;margin-bottom:8px}
+.metric-value{font-size:22px;font-weight:850;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+.status{display:flex;align-items:flex-start;gap:11px;margin-top:15px;padding:15px 16px;border-radius:15px;background:#ffffff08;color:#c5d0e8;font-size:12px;line-height:1.7;border:1px solid #ffffff0a}
+.status-icon{flex:0 0 24px;width:24px;height:24px;display:grid;place-items:center;border-radius:8px;background:#ffffff10;font-weight:900}
+.status.good{background:#8df3d00d;border-color:#8df3d022;color:#b9f8e2}
+.status.warn{background:#ffd58b0d;border-color:#ffd58b22;color:#ffe1ae}
+.status.bad{background:#ff8b9d0d;border-color:#ff8b9d22;color:#ffc1cb}
+.detail{margin-top:18px;color:#8f9dbb;font-size:12px;line-height:1.9}
+.detail b{color:#c8d3ec}
+.footer{display:flex;align-items:flex-start;gap:10px;margin:22px 5px 0;color:#7785a4;font-size:11px;line-height:1.7}
+.footer svg{flex:0 0 15px;margin-top:2px}
+@media(max-width:760px){body{padding:22px 14px}.topbar{margin-bottom:38px}.layout{grid-template-columns:1fr}.panel{padding:22px;border-radius:22px}.intro{margin-bottom:24px}.result-time{font-size:58px}}
+@media(max-width:420px){.two{grid-template-columns:1fr;gap:0}.pill{font-size:10px}.panel{padding:19px}.metrics{gap:9px}.metric{padding:14px 12px}.metric-value{font-size:19px}}
+</style>
+</head>
+<body>
+<main>
+  <nav class="topbar" aria-label="사이트 정보">
+    <div class="brand"><div class="brandmark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="M19.2 15.1A8.1 8.1 0 0 1 8.9 4.8 8.2 8.2 0 1 0 19.2 15.1Z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="m16.8 4.2.7 1.7 1.7.7-1.7.7-.7 1.7-.7-1.7-1.7-.7 1.7-.7.7-1.7Z" fill="currentColor"/></svg></div><span>막차 계산</span></div>
+    <div class="pill">NIGHT TRANSIT · 01</div>
+  </nav>
+  <header class="intro">
+    <div class="eyebrow">GET HOME ON TIME</div>
+    <h1>오늘 밤, <span>막차를 놓치지 않게.</span></h1>
+    <p class="lead">막차 시각과 역까지 걸리는 시간을 입력하세요.<br>집에서 출발해야 하는 마감 시간을 계산해 드립니다.</p>
+  </header>
+  <div class="layout">
+    <section class="panel">
+      <div class="panel-head"><h2>이동 정보</h2><span class="step">STEP 01</span></div>
+      <div class="field"><label for="last">막차 출발 시각</label><div class="input-wrap"><input id="last" type="time" value="23:50"></div></div>
+      <div class="two">
+        <div class="field"><label for="walk">역까지 이동 (분)</label><input id="walk" type="number" min="0" step="1" value="15" inputmode="numeric"></div>
+        <div class="field"><label for="buffer">여유 시간 (분)</label><input id="buffer" type="number" min="0" step="1" value="5" inputmode="numeric"></div>
+      </div>
+      <div class="field"><label for="now">기준 날짜 및 현재 시각</label><input id="now" type="datetime-local"></div>
+      <p class="helper">현재 날짜와 시각은 자동으로 입력됩니다. 기준 시각을 변경하면 해당 시점 기준으로 다시 계산할 수 있어요.</p>
+      <button id="calc" type="button">출발 마감 시간 계산하기 <span aria-hidden="true">↗</span></button>
+    </section>
+    <section class="panel result-panel" aria-live="polite">
+      <div class="panel-head"><h2>계산 결과</h2><span class="step">STEP 02</span></div>
+      <div class="result-label">늦어도 이 시간에는 출발하세요</div>
+      <div class="result-time" id="leave">--<em>:</em>--</div>
+      <div class="result-date" id="date">막차 날짜 기준</div>
+      <div class="result-divider"></div>
+      <div class="metrics">
+        <div class="metric"><span class="metric-label">역 도착 목표</span><strong class="metric-value" id="arrive">--:--</strong></div>
+        <div class="metric"><span class="metric-label">출발까지 남은 시간</span><strong class="metric-value" id="remain">--</strong></div>
+      </div>
+      <div class="status" id="status"><span class="status-icon">i</span><span>정보를 입력하고 계산하세요.</span></div>
+      <div class="detail" id="detail"></div>
+    </section>
+  </div>
+  <p class="footer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-8h.01"/></svg><span>이 계산은 입력한 막차 시각을 기준으로 합니다. 실제 운행 시간은 노선·역·평일 및 주말에 따라 다를 수 있으니, 출발 전 교통기관의 공식 시간표를 확인하세요.</span></p>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const pad=n=>String(n).padStart(2,'0');
+const time=d=>pad(d.getHours())+':'+pad(d.getMinutes());
+function setNow(){
+  const d=new Date();d.setSeconds(0,0);
+  $('now').value=d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())+'T'+time(d);
+}
+function showStatus(kind,message){
+  const s=$('status');s.className='status '+kind;
+  const icon=s.querySelector('.status-icon'),text=s.querySelector('span:last-child');
+  icon.textContent=kind==='good'?'✓':kind==='warn'?'!':'i';text.textContent=message;
+}
+function calc(){
+  const t=$('last').value,walk=Number($('walk').value),buffer=Number($('buffer').value),nowValue=$('now').value;
+  const now=new Date(nowValue);
+  if(!t||!nowValue||Number.isNaN(now.getTime())||$('walk').value===''||$('buffer').value===''||!Number.isFinite(walk)||!Number.isFinite(buffer)||walk<0||buffer<0){
+    showStatus('bad','시각과 이동·여유 시간을 올바르게 입력하세요. 분 단위는 0 이상이어야 합니다.');$('detail').textContent='';return;
+  }
+  const [h,m]=t.split(':').map(Number);
+  const last=new Date(now);last.setHours(h,m,0,0);
+  if(last<=now)last.setDate(last.getDate()+1);
+  const arrive=new Date(last-buffer*60000),leave=new Date(arrive-walk*60000),minutes=Math.floor((leave-now)/60000);
+  $('leave').innerHTML=pad(leave.getHours())+'<em>:</em>'+pad(leave.getMinutes());
+  $('arrive').textContent=time(arrive);
+  $('date').textContent=last.getFullYear()+'. '+pad(last.getMonth()+1)+'. '+pad(last.getDate())+' 막차 기준';
+  $('remain').textContent=minutes<0?'시간 지남':minutes>=60?Math.floor(minutes/60)+'시간 '+minutes%60+'분':minutes+'분';
+  if(minutes>30)showStatus('good','아직 시간 여유가 있습니다. 계산된 출발 마감 시간보다 늦지 않게 출발하세요.');
+  else if(minutes>=0)showStatus('warn','출발 시간이 가까워요. 이동 준비를 하고 서둘러 출발하세요.');
+  else showStatus('bad','출발 마감 시간이 지났습니다. 다음 운행 시간표를 확인하세요.');
+  $('detail').innerHTML='<b>계산 과정</b><br>막차 '+time(last)+' − 여유 '+buffer+'분 = 역 도착 목표 '+time(arrive)+'<br>역 도착 목표 '+time(arrive)+' − 이동 '+walk+'분 = 출발 마감 '+time(leave);
+}
+setNow();
+$('calc').addEventListener('click',calc);
+['last','walk','buffer','now'].forEach(id=>$(id).addEventListener(id==='walk'||id==='buffer'?'input':'change',calc));
+calc();
+</script>
+</body>
+</html>
