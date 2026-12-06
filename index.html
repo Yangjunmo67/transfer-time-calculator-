@@ -11,11 +11,11 @@
 main{width:min(1050px,100%);margin:auto}.top{display:flex;align-items:center;justify-content:space-between;margin-bottom:44px;gap:12px}.brand{display:flex;align-items:center;gap:12px;font-weight:850}.mark{display:grid;place-items:center;width:42px;height:42px;border-radius:14px;background:linear-gradient(145deg,#a99cff,#7ee8d1);color:#11172b;font-size:23px}.pill{font-size:11px;color:#c7d1ed;border:1px solid var(--line);border-radius:999px;padding:9px 12px;letter-spacing:.06em}
 .intro{max-width:720px;margin-bottom:28px}.eyebrow{color:var(--mint);font-size:11px;font-weight:900;letter-spacing:.17em}h1{font-size:clamp(34px,6vw,56px);line-height:1.12;letter-spacing:-.05em;margin:12px 0}h1 span{background:linear-gradient(100deg,var(--mint),#b8b0ff);background-clip:text;color:transparent}.lead{color:var(--muted);font-size:14px;line-height:1.8;margin:0}
 .layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px}.panel{min-width:0;border:1px solid var(--line);background:#131b30e8;border-radius:24px;padding:25px;box-shadow:0 20px 60px #0002}.head{display:flex;align-items:center;justify-content:space-between;margin-bottom:22px}.head h2{font-size:17px;margin:0}.step{font-size:10px;color:#8998b9;font-weight:800;letter-spacing:.12em}
-.field{margin-bottom:17px}label{display:block;color:#c6d0e8;font-size:12px;font-weight:750;margin-bottom:8px}select,input{width:100%;min-height:49px;padding:12px 13px;border:1px solid #34415f;border-radius:13px;background:#0c1427;color:#f7f8ff;font:inherit;font-size:14px;outline:none}select:focus,input:focus{border-color:var(--mint);box-shadow:0 0 0 3px #8eecd01a}.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}.hint{color:#8290b0;font-size:11px;line-height:1.7;margin:3px 0 20px}
+.field{margin-bottom:17px}label{display:block;color:#c6d0e8;font-size:12px;font-weight:750;margin-bottom:8px}select,input{width:100%;min-height:49px;padding:12px 13px;border:1px solid #34415f;border-radius:13px;background:#0c1427;color:#f7f8ff;font:inherit;font-size:14px;outline:none}select:focus,input:focus{border-color:var(--mint);box-shadow:0 0 0 3px #8eecd01a}.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}.three{display:grid;grid-template-columns:1fr 1fr 1.5fr;gap:12px}.hint{color:#8290b0;font-size:11px;line-height:1.7;margin:3px 0 20px}
 button{width:100%;border:0;border-radius:14px;padding:15px;background:linear-gradient(100deg,#91f0d1,#b0a6ff);color:#10172b;font:inherit;font-weight:900;font-size:14px;cursor:pointer}button:disabled{opacity:.5;cursor:wait}
 .result{background:linear-gradient(145deg,#1c2845f0,#121b30f0);position:relative;overflow:hidden}.result:before{content:"";position:absolute;width:220px;height:220px;border-radius:50%;background:#8ef1d018;right:-90px;top:-110px;pointer-events:none}.result>*{position:relative}.label{font-size:12px;color:#aebbd8;font-weight:750}.time{font-size:clamp(42px,6vw,62px);font-weight:900;letter-spacing:-.06em;margin:10px 0 5px;font-variant-numeric:tabular-nums}.time em{font-style:normal;color:var(--mint)}.sub{font-size:12px;color:#9ba9c8}.rule{height:1px;background:var(--line);margin:22px 0}.metrics{display:grid;grid-template-columns:1fr 1fr;gap:10px}.metric{padding:15px;border:1px solid #ffffff0b;border-radius:15px;background:#ffffff06}.metric small{display:block;color:#9eaccb;font-size:11px;margin-bottom:7px}.metric strong{font-size:19px;font-weight:850}.status{margin-top:13px;padding:14px;border:1px solid #ffffff0b;border-radius:14px;background:#ffffff08;color:#c5d0e8;font-size:12px;line-height:1.7}.status.good{color:#b9f8e2;background:#8df3d00d}.status.warn{color:#ffe1ae;background:#ffd58b0d}.status.bad{color:#ffc1cb;background:#ff8b9d0d}.route{margin-top:18px;font-size:12px;line-height:1.9;color:#c8d3ec;overflow-wrap:anywhere}.route b{color:var(--mint)}.route .transfer{color:#ffd58b}.foot{margin:22px 4px 0;color:#7886a5;font-size:11px;line-height:1.8}.foot a{color:#a9b6d5}
-@media(max-width:760px){body{padding:20px 13px}.top{margin-bottom:32px}.layout{grid-template-columns:1fr}.panel{padding:21px}.time{font-size:55px}}
-@media(max-width:430px){.two{grid-template-columns:1fr;gap:0}.panel{padding:18px}.pill{font-size:9px}.metrics{gap:8px}.metric{padding:12px}.metric strong{font-size:17px}}
+@media(max-width:760px){body{padding:20px 13px}.top{margin-bottom:32px}.layout{grid-template-columns:1fr}.panel{padding:21px}.time{font-size:55px}.three{grid-template-columns:1fr 1fr}}
+@media(max-width:430px){.two,.three{grid-template-columns:1fr;gap:0}.panel{padding:18px}.pill{font-size:9px}.metrics{gap:8px}.metric{padding:12px}.metric strong{font-size:17px}}
 </style>
 </head>
 <body>
@@ -37,7 +37,7 @@ button{width:100%;border:0;border-radius:14px;padding:15px;background:linear-gra
 <div class="field"><label for="dayType">요일 구분</label><select id="dayType"><option value="DAY">평일</option><option value="SAT">토요일</option><option value="END">일요일·공휴일</option></select></div>
 </div>
 <div class="status" id="autoTrainInfo">출발역과 도착역을 입력하면 환승 5분을 포함해 연결 가능한 마지막 열차를 찾습니다.</div>
-<div style="display:none"><select id="trainLine"><option></option></select><select id="trainDirection"><option></option></select><select id="deadline"><option></option></select></div>
+<div class="three"><div class="field"><label for="trainLine">도착역 노선</label><select id="trainLine"><option value="">노선 선택</option></select></div><div class="field"><label for="trainDirection">도착역 방향</label><select id="trainDirection"><option value="">방향 선택</option></select></div><div class="field"><label for="deadline">도착역에서 탈 실제 막차</label><select id="deadline"><option value="">열차 선택</option></select></div></div>
 <p class="hint">운행 기준일의 시간표를 선택하세요. 24:00 이후 표기는 다음날 시각으로 계산됩니다.</p>
 <button id="calc" disabled>마지막 출발 열차 계산하기 ↗</button>
 </section>
@@ -67,7 +67,7 @@ function buildGraph(stations,edges){
  for(const [line,list] of Object.entries(edges)){
   for(const e of list){const a=line+'::'+e.from,b=line+'::'+e.to;if(!graph.has(a)||!graph.has(b))continue;const t=Math.max(1,Number(e.time)||3);addEdge(a,b,t,line);addEdge(b,a,t,line);}
  }
- for(const [name,list] of nodesByName){if(list.length<2)continue;for(let i=0;i<list.length;i++)for(let j=i+1;j<list.length;j++){if(list[i].line===list[j].line)continue;addEdge(list[i].id,list[j].id,5,'환승',true);addEdge(list[j].id,list[i].id,5,'환승',true);}}
+ const interchangeGroups=new Map();for(const [name,list] of nodesByName){const key=stationKeyNorm(name);if(!interchangeGroups.has(key))interchangeGroups.set(key,[]);interchangeGroups.get(key).push(...list);}for(const list of interchangeGroups.values()){const unique=[...new Map(list.map(n=>[n.id,n])).values()];for(let i=0;i<unique.length;i++)for(let j=i+1;j<unique.length;j++){if(unique[i].line===unique[j].line)continue;addEdge(unique[i].id,unique[j].id,TRANSFER_MINUTES,'환승',true);addEdge(unique[j].id,unique[i].id,TRANSFER_MINUTES,'환승',true);}}
  const names=[...nodesByName.keys()].sort((a,b)=>a.localeCompare(b,'ko'));
  $('fromStationOptions').innerHTML=names.map(n=>'<option value="'+n.replaceAll('&','&amp;').replaceAll('"','&quot;')+'"></option>').join('');
  $('toStationOptions').innerHTML=$('fromStationOptions').innerHTML;
@@ -207,10 +207,10 @@ function runCandidate(candidate,from,to,day,movementMap){
   }
  }
 }
-function findLatestFeasibleTrain(from,to,day){
- const candidates=stationDepartures(from,null,day).sort((a,b)=>b.minutes-a.minutes);
+function findLatestFeasibleTrain(from,to,day,deadlineMinutes){
+ const candidates=stationDepartures(from,null,day).filter(x=>x.minutes<deadlineMinutes).sort((a,b)=>b.minutes-a.minutes);
  const movementMap=buildMovementMap(day,to);
- for(const candidate of candidates){const result=runCandidate(candidate,from,to,day,movementMap);if(result)return result;}
+ for(const candidate of candidates){const result=runCandidate(candidate,from,to,day,movementMap);if(result&&result.arrival<=deadlineMinutes)return result;}
  return null;
 }
 function absoluteTime(date,minutes){const d=new Date(date+'T00:00:00');d.setMinutes(minutes);return d;}
@@ -218,29 +218,35 @@ function displayAbsTime(date,minutes){const d=absoluteTime(date,minutes);return 
 function autoSelectLastTrain(){
  const from=$('from').value,to=$('to').value,day=$('dayType').value,select=$('deadline');
  select.dataset.datetime='';select.dataset.result='';
- if(!from||!to||from===to||!timetableData){$('autoTrainInfo').textContent='출발역과 도착역을 입력하면 실제 시간표로 연결 가능한 마지막 열차를 찾습니다.';return;}
- const result=findLatestFeasibleTrain(from,to,day);
- if(!result){$('autoTrainInfo').textContent='시간표에서 환승 5분을 확보해 도착할 수 있는 열차를 찾지 못했습니다. 다른 요일이나 경로를 확인하세요.';return;}
+ if(!from||!to||from===to||!timetableData){$('autoTrainInfo').textContent='출발역과 도착역을 입력하고 도착역의 실제 막차를 선택하세요.';return;}
+ const chosen=select._rows&&select.value!==''?select._rows[Number(select.value)]:null;
+ if(!chosen){$('autoTrainInfo').textContent='도착역의 노선·방향을 선택한 뒤 실제 시간표에 있는 막차를 선택하세요.';return;}
+ const deadlineMinutes=chosen.minutes;
+ const result=findLatestFeasibleTrain(from,to,day,deadlineMinutes);
+ if(!result){$('autoTrainInfo').textContent='선택한 도착역 열차('+showTime(deadlineMinutes)+')를 타기 전에 도착할 수 있는 출발역 열차를 찾지 못했습니다.';return;}
  select.dataset.datetime=localDateTime($('serviceDate').value,result.departure);
- select.dataset.result=JSON.stringify({departure:result.departure,arrival:result.arrival,elapsed:result.elapsed,path:result.path});
- $('autoTrainInfo').textContent=from+'역 '+displayAbsTime($('serviceDate').value,result.departure)+' 출발 → '+to+'역 '+displayAbsTime($('serviceDate').value,result.arrival)+' 도착 예상 · 환승마다 5분 적용';
+ select.dataset.result=JSON.stringify({departure:result.departure,arrival:result.arrival,deadline:deadlineMinutes,elapsed:result.elapsed,path:result.path});
+ $('autoTrainInfo').textContent=from+'역 '+displayAbsTime($('serviceDate').value,result.departure)+' 출발 → '+to+'역 '+displayAbsTime($('serviceDate').value,result.arrival)+' 도착 예상 → 선택한 열차 '+showTime(deadlineMinutes)+' 탑승 가능 · 환승마다 5분 적용';
 }
 function setScheduleMessage(msg){const el=$('scheduleStatus');if(el)el.textContent=msg;}
 function resetTrainSelectors(){['trainLine','trainDirection','deadline'].forEach(id=>{$(id).innerHTML='<option value="">시간표 선택 필요</option>';$(id).disabled=true;});}
 function populateTrainSelectors(){
  const rows=targetRows.filter(r=>r.day===$('dayType').value);const lines=[...new Set(rows.map(r=>r.line))].sort((a,b)=>a.localeCompare(b,'ko'));$('trainLine').innerHTML='<option value="">호선 선택</option>'+lines.map(x=>'<option value="'+x+'">'+x+'호선</option>').join('');$('trainLine').disabled=!lines.length;
  $('trainDirection').innerHTML='<option value="">방향 선택</option>';$('trainDirection').disabled=true;$('deadline').innerHTML='<option value="">실제 출발열차 선택</option>';$('deadline').disabled=true;
- if(lines.length)setScheduleMessage('요일 구분에 해당하는 '+lines.length+'개 호선의 시간표가 있습니다. 호선을 선택하세요.');
+ if(lines.length===1){$('trainLine').value=lines[0];populateDirections();}else if(lines.length)setScheduleMessage('도착역에 여러 노선이 있습니다. 노선을 선택하세요.');
 }
 function populateDirections(){
  const line=$('trainLine').value,rows=targetRows.filter(r=>r.day===$('dayType').value&&r.line===line),dirs=[...new Set(rows.map(r=>r.dir))];$('trainDirection').innerHTML='<option value="">방향 선택</option>'+dirs.map(d=>'<option value="'+d+'">'+({UP:'상행',DOWN:'하행',IN:'내선',OUT:'외선'}[d]||d)+'</option>').join('');$('trainDirection').disabled=!dirs.length;$('deadline').innerHTML='<option value="">실제 출발열차 선택</option>';$('deadline').disabled=true;
+ if(dirs.length===1){$('trainDirection').value=dirs[0];populateActualTrains();}
 }
 function populateActualTrains(){
  const line=$('trainLine').value,dir=$('trainDirection').value,day=$('dayType').value;const rows=targetRows.filter(r=>r.day===day&&r.line===line&&r.dir===dir).sort((a,b)=>timeMinutes(a.dep)-timeMinutes(b.dep));const select=$('deadline');
- select.innerHTML='<option value="">실제 출발열차 선택</option>'+rows.map((r,i)=>{const label=showTime(r.dep)+' · '+({UP:'상행',DOWN:'하행',IN:'내선',OUT:'외선'}[r.dir]||r.dir)+' · 행선지 '+(r.to||'미기재')+' · '+(r.express==='1'?'급행':'일반');return '<option value="'+i+'">'+label+'</option>';}).join('');select.disabled=!rows.length;select._rows=rows;
+ select.innerHTML='<option value="">실제 출발열차 선택</option>'+rows.map((r,i)=>{const label=showTime(r.dep)+' · '+({UP:'상행',DOWN:'하행',IN:'내선',OUT:'외선'}[r.dir]||r.dir)+' · 행선지 '+(r.to||'미기재')+' · '+(r.express==='1'?'급행':'일반');return '<option value="'+i+'">'+label+'</option>';}).join('');select.disabled=!rows.length;select._rows=rows;if(rows.length)select.value=String(rows.length-1);
 }
 function applySelectedTrain(){
- const select=$('deadline');if(!select.value){select.dataset.datetime='';calc();return;}const r=select._rows&&select._rows[Number(select.value)];if(!r){select.dataset.datetime='';calc();return;}const minutes=timeMinutes(r.dep);select.dataset.datetime=localDateTime($('serviceDate').value,minutes);calc();
+ const select=$('deadline');if(!select.value){select.dataset.datetime='';select.dataset.result='';autoSelectLastTrain();calc();return;}
+ const r=select._rows&&select._rows[Number(select.value)];if(!r){select.dataset.datetime='';select.dataset.result='';autoSelectLastTrain();calc();return;}
+ autoSelectLastTrain();calc();
 }
 function calc(){
  if(!ready)return;
@@ -260,7 +266,7 @@ function calc(){
  else setStatus('bad','계산된 집 출발 시각이 지났습니다. 더 이른 시간표 또는 다른 운행일을 확인하세요.');
  const path=result.path||[];let routeText='<b>환승 최적 시간표 경로</b><br>';
  routeText+=path.map((p,i)=>{
-  if(i&&path[i-1].station===p.station&&path[i-1].line!==p.line){
+  if(i&&p.step&&p.step.edge&&p.step.edge.transfer){
    const next=path[i+1],rideStep=next&&next.step&&!next.step.edge.transfer?next.step:null;
    const board=rideStep?displayAbsTime($('serviceDate').value,rideStep.depart):'시간 미확인';
    const train=rideStep&&rideStep.train?' · 열차 '+rideStep.train:'';
@@ -269,13 +275,13 @@ function calc(){
   }
   return p.station+' ('+lineLabel(p.line)+')'+(i===0?' · '+displayAbsTime($('serviceDate').value,result.departure)+' 출발'+(p.train?' · 열차 '+p.train:''):'');
  }).join(' → ');
- const transferCount=path.filter((p,i)=>i>0&&path[i-1].station===p.station&&path[i-1].line!==p.line).length;
+ const transferCount=path.filter((p,i)=>i>0&&p.step&&p.step.edge&&p.step.edge.transfer).length;
  routeText+='<br><br><b>계산</b><br>'+result.from+'역 출발 '+displayAbsTime($('serviceDate').value,result.departure)+' → '+result.to+'역 도착 예상 '+displayAbsTime($('serviceDate').value,result.arrival)+' · 총 '+Math.round(result.elapsed)+'분 · 환승 '+transferCount+'회 (환승마다 5분 포함)';
  routeText+='<br><br><b>집 출발 권장</b><br>'+fmt(homeLeave)+' (출발역까지 '+walk+'분 + 안전 여유 '+buffer+'분)';
  $('route').innerHTML=routeText;
 }
 async function init(){defaultServiceDate();try{const [s,e]=await Promise.all([fetch('./stations.json').then(r=>{if(!r.ok)throw Error('stations');return r.json()}),fetch('./edges.json').then(r=>{if(!r.ok)throw Error('edges');return r.json()})]);buildGraph(s,e);populateTargetStations();await loadBundledTimetable();if(timetableData)populateTargetStations();setStatus('good','역·노선 데이터를 불러왔습니다. API 키 없이 경로를 계산합니다.');if($('to').value)readTargetSchedule();if($('from').value&&$('to').value){autoSelectLastTrain();calc();}else calc();}catch(err){setStatus('bad','내장 역 데이터 파일을 불러오지 못했습니다. GitHub Pages가 켜져 있는지 확인하세요.');}}
-$('calc').addEventListener('click',calc);['walk','buffer'].forEach(id=>$(id).addEventListener('input',calc));$('from').addEventListener('change',()=>{$('from').value=canonicalStationName($('from').value);autoSelectLastTrain();calc();});$('to').addEventListener('change',()=>{$('to').value=canonicalStationName($('to').value);readTargetSchedule();autoSelectLastTrain();calc();});$('dayType').addEventListener('change',()=>{populateTrainSelectors();autoSelectLastTrain();calc();});$('trainLine').addEventListener('change',()=>{populateDirections();calc();});$('trainDirection').addEventListener('change',()=>{populateActualTrains();calc();});$('deadline').addEventListener('change',applySelectedTrain);$('serviceDate').addEventListener('change',()=>{const d=new Date($('serviceDate').value+'T00:00:00');$('dayType').value=d.getDay()===6?'SAT':(d.getDay()===0?'END':'DAY');populateTrainSelectors();autoSelectLastTrain();calc();});init();
+$('calc').addEventListener('click',calc);['walk','buffer'].forEach(id=>$(id).addEventListener('input',calc));$('from').addEventListener('change',()=>{$('from').value=canonicalStationName($('from').value);autoSelectLastTrain();calc();});$('to').addEventListener('change',()=>{$('to').value=canonicalStationName($('to').value);readTargetSchedule();autoSelectLastTrain();calc();});$('dayType').addEventListener('change',()=>{populateTrainSelectors();autoSelectLastTrain();calc();});$('trainLine').addEventListener('change',()=>{populateDirections();autoSelectLastTrain();calc();});$('trainDirection').addEventListener('change',()=>{populateActualTrains();autoSelectLastTrain();calc();});$('deadline').addEventListener('change',applySelectedTrain);$('serviceDate').addEventListener('change',()=>{const d=new Date($('serviceDate').value+'T00:00:00');$('dayType').value=d.getDay()===6?'SAT':(d.getDay()===0?'END':'DAY');populateTrainSelectors();autoSelectLastTrain();calc();});init();
 </script>
 </body>
 </html>
