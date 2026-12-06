@@ -123,16 +123,21 @@ function stationDepartures(stationName,lineFilter,day){
  }
  return out;
 }
+function lineStationIdsByName(value,line){
+ const raw=String(value||'').trim().replace(/(행|방면)$/,'').trim();
+ const exact=(nodesByName.get(raw)||[]).filter(n=>String(n.line)===String(line)).map(n=>n.id);
+ if(exact.length)return exact;
+ const norm=stationKeyNorm(raw),matches=[];
+ for(const [name,list] of nodesByName){
+  if(stationKeyNorm(name)!==norm)continue;
+  for(const n of list)if(String(n.line)===String(line))matches.push(n.id);
+ }
+ return [...new Set(matches)];
+}
 function lineNextStation(stationName,line,terminal,targetName){
  const startId=String(line)+'::'+stationName;
- let targets=[];
- for(const name of scheduleStationKeys(terminal||'')){
-  targets=(nodesByName.get(name)||[]).filter(n=>String(n.line)===String(line)).map(n=>n.id);
-  if(targets.length)break;
- }
- if(!targets.length&&targetName){
-  targets=(nodesByName.get(targetName)||[]).filter(n=>String(n.line)===String(line)).map(n=>n.id);
- }
+ let targets=lineStationIdsByName(terminal,line);
+ if(!targets.length&&targetName)targets=lineStationIdsByName(targetName,line);
  const targetSet=new Set(targets);if(targetSet.has(startId))return null;
  if(targetSet.size){
   const dist=new Map([[startId,0]]),prev=new Map(),done=new Set();
@@ -175,7 +180,7 @@ function runCandidate(candidate,from,to,day,movementMap){
   if(u===null)return null;
   const split=u.lastIndexOf('::'),station=u.slice(0,split),line=u.slice(split+2);
   if(station===to){
-   const states=[];let cur=u;while(cur&&cur!==startKey){const pos=cur.lastIndexOf('::'),stateStation=cur.slice(0,pos),stateLine=cur.slice(pos+2);states.unshift({line:stateLine,station:stateStation,time:best.get(cur)});cur=prev.get(cur)?.from;}
+   const states=[];let cur=u;while(cur&&cur!==startKey){const pos=cur.lastIndexOf('::'),stateStation=cur.slice(0,pos),stateLine=cur.slice(pos+2);states.unshift({line:stateLine,station:stateStation,time:best.get(cur),step:prev.get(cur)});cur=prev.get(cur)?.from;}
    const path=[{line:candidate.line,station:from,time:candidate.minutes,train:candidate.train},...states];
    return {from,to,departure:candidate.minutes,arrival,elapsed:arrival-candidate.minutes,path,candidate};
   }
@@ -254,7 +259,16 @@ function calc(){
  else if(mins>=0)setStatus('warn','출발이 가까워요. 환승 5분을 적용했지만 역간 이동시간은 추정값입니다.');
  else setStatus('bad','계산된 집 출발 시각이 지났습니다. 더 이른 시간표 또는 다른 운행일을 확인하세요.');
  const path=result.path||[];let routeText='<b>환승 최적 시간표 경로</b><br>';
- routeText+=path.map((p,i)=>{if(i&&path[i-1].station===p.station&&path[i-1].line!==p.line)return '<span class="transfer">환승 · '+p.station+' (5분)</span>';return p.station+' ('+lineLabel(p.line)+')'+(i===0?' · '+displayAbsTime($('serviceDate').value,result.departure)+' 출발':'');}).join(' → ');
+ routeText+=path.map((p,i)=>{
+  if(i&&path[i-1].station===p.station&&path[i-1].line!==p.line){
+   const next=path[i+1],rideStep=next&&next.step&&!next.step.edge.transfer?next.step:null;
+   const board=rideStep?displayAbsTime($('serviceDate').value,rideStep.depart):'시간 미확인';
+   const train=rideStep&&rideStep.train?' · 열차 '+rideStep.train:'';
+   const arrived=displayAbsTime($('serviceDate').value,path[i-1].time);
+   return '<span class="transfer">환승역 '+p.station+' 도착 '+arrived+' → '+lineLabel(p.line)+' '+board+' 출발'+train+' (환승 5분)</span>';
+  }
+  return p.station+' ('+lineLabel(p.line)+')'+(i===0?' · '+displayAbsTime($('serviceDate').value,result.departure)+' 출발'+(p.train?' · 열차 '+p.train:''):'');
+ }).join(' → ');
  const transferCount=path.filter((p,i)=>i>0&&path[i-1].station===p.station&&path[i-1].line!==p.line).length;
  routeText+='<br><br><b>계산</b><br>'+result.from+'역 출발 '+displayAbsTime($('serviceDate').value,result.departure)+' → '+result.to+'역 도착 예상 '+displayAbsTime($('serviceDate').value,result.arrival)+' · 총 '+Math.round(result.elapsed)+'분 · 환승 '+transferCount+'회 (환승마다 5분 포함)';
  routeText+='<br><br><b>집 출발 권장</b><br>'+fmt(homeLeave)+' (출발역까지 '+walk+'분 + 안전 여유 '+buffer+'분)';
