@@ -2,141 +2,90 @@
 <html lang="ko">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#0b1020">
-<title>막차 시간 계산기</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#090e1b">
+<title>API 없이 쓰는 막차 계산기</title>
 <style>
-:root{color-scheme:dark;--bg:#090e1b;--panel:rgba(19,27,48,.82);--line:rgba(164,184,231,.14);--text:#f4f6ff;--muted:#a1aecb;--mint:#8df3d0;--violet:#a79aff}
-*{box-sizing:border-box}
-body{margin:0;min-height:100vh;padding:34px 18px 28px;color:var(--text);font-family:Inter,"Pretendard","Apple SD Gothic Neo",system-ui,sans-serif;background:radial-gradient(ellipse at 12% 0%,rgba(94,83,196,.23),transparent 35%),radial-gradient(ellipse at 90% 25%,rgba(43,181,158,.14),transparent 32%),var(--bg)}
-main{width:min(1060px,100%);margin:0 auto}
-.topbar{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:54px}
-.brand{display:flex;align-items:center;gap:12px;font-weight:800;letter-spacing:-.03em}
-.brandmark{width:42px;height:42px;border-radius:14px;display:grid;place-items:center;background:linear-gradient(145deg,#a99cff,#7ee8d1);color:#11172b;box-shadow:0 8px 30px #8c8af333}
-.brandmark svg{width:23px;height:23px}
-.pill{font-size:12px;font-weight:700;letter-spacing:.08em;color:#c7d1ed;border:1px solid var(--line);background:#ffffff06;border-radius:999px;padding:9px 13px}
-.intro{max-width:690px;margin-bottom:30px}
-.eyebrow{display:flex;align-items:center;gap:9px;color:var(--mint);font-size:11px;font-weight:900;letter-spacing:.18em;text-transform:uppercase}
-.eyebrow:before{content:"";width:22px;height:2px;background:var(--mint);border-radius:3px}
-h1{font-size:clamp(34px,6vw,58px);line-height:1.12;letter-spacing:-.055em;margin:14px 0 15px;font-weight:850}
-h1 span{background:linear-gradient(100deg,var(--mint),#b8b0ff 80%);-webkit-background-clip:text;background-clip:text;color:transparent}
-.lead{margin:0;color:var(--muted);font-size:15px;line-height:1.8}
-.layout{display:grid;grid-template-columns:minmax(0, .92fr) minmax(0,1.08fr);gap:18px;align-items:stretch}
-.panel{border:1px solid var(--line);background:var(--panel);backdrop-filter:blur(16px);border-radius:26px;padding:28px;box-shadow:0 22px 70px #0002}
-.panel-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:24px}
-.panel-head h2{margin:0;font-size:17px;letter-spacing:-.02em}
-.step{font-size:11px;color:#8d9bbd;font-weight:800;letter-spacing:.12em}
-.field{margin:0 0 19px}
-label{display:block;font-size:12px;font-weight:750;color:#c6d0e8;margin:0 0 9px}
-.input-wrap{position:relative}
-input{width:100%;min-height:51px;padding:13px 15px;border:1px solid #34415f;border-radius:14px;background:#0c1427;color:#f7f8ff;font:inherit;font-size:15px;outline:none;transition:border .18s,box-shadow .18s}
-input:focus{border-color:#8eecd0;box-shadow:0 0 0 3px #8eecd01a}
-input::-webkit-calendar-picker-indicator{opacity:.75;cursor:pointer}
-.two{display:grid;grid-template-columns:1fr 1fr;gap:13px}
-.helper{margin:2px 0 22px;color:#8290b0;font-size:12px;line-height:1.7}
-button{width:100%;border:0;border-radius:15px;padding:16px 18px;background:linear-gradient(100deg,#91f0d1,#b0a6ff);color:#10172b;font:inherit;font-size:14px;font-weight:900;cursor:pointer;box-shadow:0 10px 28px #91f0d11c;transition:transform .18s,filter .18s}
-button:hover{filter:brightness(1.06);transform:translateY(-1px)}
-button:active{transform:translateY(0)}
-.result-panel{position:relative;overflow:hidden;background:linear-gradient(145deg,rgba(28,40,69,.94),rgba(18,27,48,.9));}
-.result-panel:before{content:"";position:absolute;width:240px;height:240px;border-radius:50%;background:#8ef1d018;filter:blur(3px);right:-90px;top:-110px;pointer-events:none}
-.result-panel>*{position:relative}
-.result-label{color:#aebbd8;font-size:12px;font-weight:750}
-.result-time{font-size:clamp(43px,7vw,66px);font-weight:900;letter-spacing:-.06em;line-height:1.15;margin:10px 0 8px;font-variant-numeric:tabular-nums}
-.result-time em{font-style:normal;color:var(--mint)}
-.result-date{color:#9ba9c8;font-size:12px}
-.result-divider{height:1px;background:var(--line);margin:25px 0 20px}
-.metrics{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-.metric{padding:17px 16px;border:1px solid #ffffff0b;border-radius:17px;background:#ffffff06}
-.metric-label{display:block;color:#9eaccb;font-size:11px;font-weight:700;margin-bottom:8px}
-.metric-value{font-size:22px;font-weight:850;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
-.status{display:flex;align-items:flex-start;gap:11px;margin-top:15px;padding:15px 16px;border-radius:15px;background:#ffffff08;color:#c5d0e8;font-size:12px;line-height:1.7;border:1px solid #ffffff0a}
-.status-icon{flex:0 0 24px;width:24px;height:24px;display:grid;place-items:center;border-radius:8px;background:#ffffff10;font-weight:900}
-.status.good{background:#8df3d00d;border-color:#8df3d022;color:#b9f8e2}
-.status.warn{background:#ffd58b0d;border-color:#ffd58b22;color:#ffe1ae}
-.status.bad{background:#ff8b9d0d;border-color:#ff8b9d22;color:#ffc1cb}
-.detail{margin-top:18px;color:#8f9dbb;font-size:12px;line-height:1.9}
-.detail b{color:#c8d3ec}
-.footer{display:flex;align-items:flex-start;gap:10px;margin:22px 5px 0;color:#7785a4;font-size:11px;line-height:1.7}
-.footer svg{flex:0 0 15px;margin-top:2px}
-@media(max-width:760px){body{padding:22px 14px}.topbar{margin-bottom:38px}.layout{grid-template-columns:1fr}.panel{padding:22px;border-radius:22px}.intro{margin-bottom:24px}.result-time{font-size:58px}}
-@media(max-width:420px){.two{grid-template-columns:1fr;gap:0}.pill{font-size:10px}.panel{padding:19px}.metrics{gap:9px}.metric{padding:14px 12px}.metric-value{font-size:19px}}
+:root{color-scheme:dark;--bg:#090e1b;--panel:#131b30;--line:#293652;--text:#f4f6ff;--muted:#a1aecb;--mint:#8df3d0;--violet:#a79aff}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;padding:30px 16px;color:var(--text);font-family:Inter,"Pretendard","Apple SD Gothic Neo",system-ui,sans-serif;background:radial-gradient(ellipse at 12% 0%,#5e53c433,transparent 35%),radial-gradient(ellipse at 90% 25%,#2bb59e22,transparent 32%),var(--bg)}
+main{width:min(1050px,100%);margin:auto}.top{display:flex;align-items:center;justify-content:space-between;margin-bottom:44px;gap:12px}.brand{display:flex;align-items:center;gap:12px;font-weight:850}.mark{display:grid;place-items:center;width:42px;height:42px;border-radius:14px;background:linear-gradient(145deg,#a99cff,#7ee8d1);color:#11172b;font-size:23px}.pill{font-size:11px;color:#c7d1ed;border:1px solid var(--line);border-radius:999px;padding:9px 12px;letter-spacing:.06em}
+.intro{max-width:720px;margin-bottom:28px}.eyebrow{color:var(--mint);font-size:11px;font-weight:900;letter-spacing:.17em}h1{font-size:clamp(34px,6vw,56px);line-height:1.12;letter-spacing:-.05em;margin:12px 0}h1 span{background:linear-gradient(100deg,var(--mint),#b8b0ff);background-clip:text;color:transparent}.lead{color:var(--muted);font-size:14px;line-height:1.8;margin:0}
+.layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px}.panel{min-width:0;border:1px solid var(--line);background:#131b30e8;border-radius:24px;padding:25px;box-shadow:0 20px 60px #0002}.head{display:flex;align-items:center;justify-content:space-between;margin-bottom:22px}.head h2{font-size:17px;margin:0}.step{font-size:10px;color:#8998b9;font-weight:800;letter-spacing:.12em}
+.field{margin-bottom:17px}label{display:block;color:#c6d0e8;font-size:12px;font-weight:750;margin-bottom:8px}select,input{width:100%;min-height:49px;padding:12px 13px;border:1px solid #34415f;border-radius:13px;background:#0c1427;color:#f7f8ff;font:inherit;font-size:14px;outline:none}select:focus,input:focus{border-color:var(--mint);box-shadow:0 0 0 3px #8eecd01a}.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}.hint{color:#8290b0;font-size:11px;line-height:1.7;margin:3px 0 20px}
+button{width:100%;border:0;border-radius:14px;padding:15px;background:linear-gradient(100deg,#91f0d1,#b0a6ff);color:#10172b;font:inherit;font-weight:900;font-size:14px;cursor:pointer}button:disabled{opacity:.5;cursor:wait}
+.result{background:linear-gradient(145deg,#1c2845f0,#121b30f0);position:relative;overflow:hidden}.result:before{content:"";position:absolute;width:220px;height:220px;border-radius:50%;background:#8ef1d018;right:-90px;top:-110px;pointer-events:none}.result>*{position:relative}.label{font-size:12px;color:#aebbd8;font-weight:750}.time{font-size:clamp(42px,6vw,62px);font-weight:900;letter-spacing:-.06em;margin:10px 0 5px;font-variant-numeric:tabular-nums}.time em{font-style:normal;color:var(--mint)}.sub{font-size:12px;color:#9ba9c8}.rule{height:1px;background:var(--line);margin:22px 0}.metrics{display:grid;grid-template-columns:1fr 1fr;gap:10px}.metric{padding:15px;border:1px solid #ffffff0b;border-radius:15px;background:#ffffff06}.metric small{display:block;color:#9eaccb;font-size:11px;margin-bottom:7px}.metric strong{font-size:19px;font-weight:850}.status{margin-top:13px;padding:14px;border:1px solid #ffffff0b;border-radius:14px;background:#ffffff08;color:#c5d0e8;font-size:12px;line-height:1.7}.status.good{color:#b9f8e2;background:#8df3d00d}.status.warn{color:#ffe1ae;background:#ffd58b0d}.status.bad{color:#ffc1cb;background:#ff8b9d0d}.route{margin-top:18px;font-size:12px;line-height:1.9;color:#c8d3ec;overflow-wrap:anywhere}.route b{color:var(--mint)}.route .transfer{color:#ffd58b}.foot{margin:22px 4px 0;color:#7886a5;font-size:11px;line-height:1.8}.foot a{color:#a9b6d5}
+@media(max-width:760px){body{padding:20px 13px}.top{margin-bottom:32px}.layout{grid-template-columns:1fr}.panel{padding:21px}.time{font-size:55px}}
+@media(max-width:430px){.two{grid-template-columns:1fr;gap:0}.panel{padding:18px}.pill{font-size:9px}.metrics{gap:8px}.metric{padding:12px}.metric strong{font-size:17px}}
 </style>
 </head>
 <body>
 <main>
-  <nav class="topbar" aria-label="사이트 정보">
-    <div class="brand"><div class="brandmark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="M19.2 15.1A8.1 8.1 0 0 1 8.9 4.8 8.2 8.2 0 1 0 19.2 15.1Z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="m16.8 4.2.7 1.7 1.7.7-1.7.7-.7 1.7-.7-1.7-1.7-.7 1.7-.7.7-1.7Z" fill="currentColor"/></svg></div><span>막차 계산</span></div>
-    <div class="pill">NIGHT TRANSIT · 01</div>
-  </nav>
-  <header class="intro">
-    <div class="eyebrow">GET HOME ON TIME</div>
-    <h1>오늘 밤, <span>막차를 놓치지 않게.</span></h1>
-    <p class="lead">막차 시각과 역까지 걸리는 시간을 입력하세요.<br>집에서 출발해야 하는 마감 시간을 계산해 드립니다.</p>
-  </header>
-  <div class="layout">
-    <section class="panel">
-      <div class="panel-head"><h2>이동 정보</h2><span class="step">STEP 01</span></div>
-      <div class="field"><label for="last">막차 출발 시각</label><div class="input-wrap"><input id="last" type="time" value="23:50"></div></div>
-      <div class="two">
-        <div class="field"><label for="walk">역까지 이동 (분)</label><input id="walk" type="number" min="0" step="1" value="15" inputmode="numeric"></div>
-        <div class="field"><label for="buffer">여유 시간 (분)</label><input id="buffer" type="number" min="0" step="1" value="5" inputmode="numeric"></div>
-      </div>
-      <div class="field"><label for="now">기준 날짜 및 현재 시각</label><input id="now" type="datetime-local"></div>
-      <p class="helper">현재 날짜와 시각은 자동으로 입력됩니다. 기준 시각을 변경하면 해당 시점 기준으로 다시 계산할 수 있어요.</p>
-      <button id="calc" type="button">출발 마감 시간 계산하기 <span aria-hidden="true">↗</span></button>
-    </section>
-    <section class="panel result-panel" aria-live="polite">
-      <div class="panel-head"><h2>계산 결과</h2><span class="step">STEP 02</span></div>
-      <div class="result-label">늦어도 이 시간에는 출발하세요</div>
-      <div class="result-time" id="leave">--<em>:</em>--</div>
-      <div class="result-date" id="date">막차 날짜 기준</div>
-      <div class="result-divider"></div>
-      <div class="metrics">
-        <div class="metric"><span class="metric-label">역 도착 목표</span><strong class="metric-value" id="arrive">--:--</strong></div>
-        <div class="metric"><span class="metric-label">출발까지 남은 시간</span><strong class="metric-value" id="remain">--</strong></div>
-      </div>
-      <div class="status" id="status"><span class="status-icon">i</span><span>정보를 입력하고 계산하세요.</span></div>
-      <div class="detail" id="detail"></div>
-    </section>
-  </div>
-  <p class="footer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-8h.01"/></svg><span>이 계산은 입력한 막차 시각을 기준으로 합니다. 실제 운행 시간은 노선·역·평일 및 주말에 따라 다를 수 있으니, 출발 전 교통기관의 공식 시간표를 확인하세요.</span></p>
+<nav class="top"><div class="brand"><div class="mark">☾</div><span>막차 계산</span></div><div class="pill">OFFLINE ROUTE · NO API KEY</div></nav>
+<header class="intro"><div class="eyebrow">NO KEY · NO SERVER REQUEST</div><h1>API 키 없이,<br><span>막차 경로를 계산하세요.</span></h1><p class="lead">내장된 역·노선 데이터를 이용해 출발역에서 목표 역까지의 예상 경로와 소요 시간을 계산합니다. 막차 시각은 직접 입력해야 하며, 시간표 실시간 조회 기능은 포함하지 않습니다.</p></header>
+<div class="layout">
+<section class="panel">
+<div class="head"><h2>이동 정보</h2><span class="step">STEP 01</span></div>
+<div class="field"><label for="from">출발역</label><select id="from" disabled><option>역 데이터 불러오는 중…</option></select></div>
+<div class="field"><label for="to">목표 역 (막차를 타야 하는 역)</label><select id="to" disabled><option>역 데이터 불러오는 중…</option></select></div>
+<div class="two">
+<div class="field"><label for="walk">집 → 출발역 (분)</label><input id="walk" type="number" min="0" step="1" value="10"></div>
+<div class="field"><label for="buffer">안전 여유 (분)</label><input id="buffer" type="number" min="0" step="1" value="5"></div>
+</div>
+<div class="field"><label for="deadline">목표 역에서 탈 막차 시각</label><input id="deadline" type="datetime-local"></div>
+<p class="hint">역 이름을 선택하면 내장 노선 그래프에서 예상 이동 경로를 찾습니다. 같은 이름의 환승역은 가능한 노선 조합을 함께 탐색합니다.</p>
+<button id="calc" disabled>막차 도착 마감 시간 계산하기 ↗</button>
+</section>
+<section class="panel result" aria-live="polite">
+<div class="head"><h2>계산 결과</h2><span class="step">STEP 02</span></div>
+<div class="label">늦어도 집에서 출발해야 하는 시각</div>
+<div class="time" id="leave">--<em>:</em>--</div><div class="sub" id="date">목표 막차 시각 기준</div>
+<div class="rule"></div>
+<div class="metrics"><div class="metric"><small>출발역 출발 마감</small><strong id="stationLeave">--:--</strong></div><div class="metric"><small>예상 이동 시간</small><strong id="duration">--</strong></div></div>
+<div class="status" id="status">역 데이터를 불러오는 중입니다.</div><div class="route" id="route"></div>
+</section>
+</div>
+<p class="foot">주의: 이 도구는 API 키 없이 작동하지만, 내장 노선 데이터는 정적 자료이며 실시간 시간표가 아닙니다. 열차 운행 간격·막차 종착역·요일별 운행·급행·환승 대기시간은 정확히 반영되지 않을 수 있습니다. 실제 막차 이용 전에는 공식 시간표를 확인하세요.<br>노선 데이터 출처: <a href="https://github.com/ledyx/KoreaMetroData" target="_blank" rel="noopener">KoreaMetroData</a> (vertices.min.json / edges.min.json). 데이터 기준 및 누락 노선으로 인해 최신 역 정보와 다를 수 있습니다.</p>
 </main>
 <script>
-const $=id=>document.getElementById(id);
-const pad=n=>String(n).padStart(2,'0');
-const time=d=>pad(d.getHours())+':'+pad(d.getMinutes());
-function setNow(){
-  const d=new Date();d.setSeconds(0,0);
-  $('now').value=d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())+'T'+time(d);
+const $=id=>document.getElementById(id),pad=n=>String(n).padStart(2,'0'),fmt=d=>pad(d.getHours())+':'+pad(d.getMinutes());
+let graph=new Map(),nodesByName=new Map(),ready=false;
+function addEdge(a,b,time,line,transfer=false){if(!graph.has(a))graph.set(a,[]);graph.get(a).push({to:b,time,line,transfer});}
+function setStatus(kind,msg){const s=$('status');s.className='status '+kind;s.textContent=msg;}
+function localInput(d){return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())+'T'+pad(d.getHours())+':'+pad(d.getMinutes());}
+function setDefaultDeadline(){const d=new Date();d.setSeconds(0,0);d.setHours(23,50);if(d<=new Date())d.setDate(d.getDate()+1);$('deadline').value=localInput(d);}
+function stationLabel(name,lines){return name+' · '+lines.map(x=>x==='A'?'공항철도':x==='K'?'경의중앙선':x==='S'?'신분당선':x+'호선').join('/');}
+function buildGraph(stations,edges){
+ const current=stations.DATA.filter(x=>x.identifier==='CURRENT');
+ for(const s of current){const id=s.line_num+'::'+s.station_nm;const node={id,name:s.station_nm,line:s.line_num};if(!nodesByName.has(s.station_nm))nodesByName.set(s.station_nm,[]);nodesByName.get(s.station_nm).push(node);if(!graph.has(id))graph.set(id,[]);}
+ for(const [line,list] of Object.entries(edges)){
+  for(const e of list){const a=line+'::'+e.from,b=line+'::'+e.to;if(!graph.has(a)||!graph.has(b))continue;const t=Math.max(1,Number(e.time)||3);addEdge(a,b,t,line);addEdge(b,a,t,line);}
+ }
+ for(const [name,list] of nodesByName){if(list.length<2)continue;for(let i=0;i<list.length;i++)for(let j=i+1;j<list.length;j++){if(list[i].line===list[j].line)continue;addEdge(list[i].id,list[j].id,5,'환승',true);addEdge(list[j].id,list[i].id,5,'환승',true);}}
+ const names=[...nodesByName.keys()].sort((a,b)=>a.localeCompare(b,'ko'));
+ for(const id of ['from','to']){const select=$(id);select.innerHTML='<option value="">역을 선택하세요</option>'+names.map(n=>'<option value="'+n.replaceAll('&','&amp;').replaceAll('"','&quot;')+'">'+stationLabel(n,[...new Set(nodesByName.get(n).map(x=>x.line))])+'</option>').join('');select.disabled=false;}
+ $('calc').disabled=false;ready=true;
 }
-function showStatus(kind,message){
-  const s=$('status');s.className='status '+kind;
-  const icon=s.querySelector('.status-icon'),text=s.querySelector('span:last-child');
-  icon.textContent=kind==='good'?'✓':kind==='warn'?'!':'i';text.textContent=message;
+function shortestRoute(startName,endName){
+ const starts=nodesByName.get(startName)||[],targets=new Set((nodesByName.get(endName)||[]).map(x=>x.id));if(!starts.length||!targets.size)return null;
+ const dist=new Map(),prev=new Map(),visited=new Set();for(const n of graph.keys())dist.set(n,Infinity);for(const s of starts)dist.set(s.id,0);
+ while(true){let u=null,best=Infinity;for(const [id,d] of dist)if(!visited.has(id)&&d<best){best=d;u=id;}if(u===null||!Number.isFinite(best))break;if(targets.has(u)){const path=[];let cur=u;while(cur){path.unshift(cur);cur=prev.get(cur)?.from;}return {ids:path,time:best};}visited.add(u);for(const e of graph.get(u)||[]){const nd=best+e.time;if(nd<(dist.get(e.to)??Infinity)){dist.set(e.to,nd);prev.set(e.to,{from:u,edge:e});}}}
+ return null;
 }
 function calc(){
-  const t=$('last').value,walk=Number($('walk').value),buffer=Number($('buffer').value),nowValue=$('now').value;
-  const now=new Date(nowValue);
-  if(!t||!nowValue||Number.isNaN(now.getTime())||$('walk').value===''||$('buffer').value===''||!Number.isFinite(walk)||!Number.isFinite(buffer)||walk<0||buffer<0){
-    showStatus('bad','시각과 이동·여유 시간을 올바르게 입력하세요. 분 단위는 0 이상이어야 합니다.');$('detail').textContent='';return;
-  }
-  const [h,m]=t.split(':').map(Number);
-  const last=new Date(now);last.setHours(h,m,0,0);
-  if(last<=now)last.setDate(last.getDate()+1);
-  const arrive=new Date(last-buffer*60000),leave=new Date(arrive-walk*60000),minutes=Math.floor((leave-now)/60000);
-  $('leave').innerHTML=pad(leave.getHours())+'<em>:</em>'+pad(leave.getMinutes());
-  $('arrive').textContent=time(arrive);
-  $('date').textContent=last.getFullYear()+'. '+pad(last.getMonth()+1)+'. '+pad(last.getDate())+' 막차 기준';
-  $('remain').textContent=minutes<0?'시간 지남':minutes>=60?Math.floor(minutes/60)+'시간 '+minutes%60+'분':minutes+'분';
-  if(minutes>30)showStatus('good','아직 시간 여유가 있습니다. 계산된 출발 마감 시간보다 늦지 않게 출발하세요.');
-  else if(minutes>=0)showStatus('warn','출발 시간이 가까워요. 이동 준비를 하고 서둘러 출발하세요.');
-  else showStatus('bad','출발 마감 시간이 지났습니다. 다음 운행 시간표를 확인하세요.');
-  $('detail').innerHTML='<b>계산 과정</b><br>막차 '+time(last)+' − 여유 '+buffer+'분 = 역 도착 목표 '+time(arrive)+'<br>역 도착 목표 '+time(arrive)+' − 이동 '+walk+'분 = 출발 마감 '+time(leave);
+ if(!ready)return;const from=$('from').value,to=$('to').value,deadlineVal=$('deadline').value,walk=Number($('walk').value),buffer=Number($('buffer').value),deadline=new Date(deadlineVal);
+ if(!from||!to||from===to||!deadlineVal||!Number.isFinite(deadline.getTime())||$('walk').value===''||$('buffer').value===''||!Number.isFinite(walk)||!Number.isFinite(buffer)||walk<0||buffer<0){setStatus('bad','출발역·목표 역·막차 시각과 이동 시간을 올바르게 입력하세요.');$('route').textContent='';return;}
+ const result=shortestRoute(from,to);if(!result){setStatus('bad','선택한 두 역 사이의 경로를 찾지 못했습니다. 역 데이터에 포함되지 않았을 수 있습니다.');$('route').textContent='';return;}
+ const stationLeave=new Date(deadline.getTime()-result.time*60000-buffer*60000),homeLeave=new Date(stationLeave.getTime()-walk*60000),mins=Math.floor((homeLeave-new Date())/60000);
+ $('leave').innerHTML=pad(homeLeave.getHours())+'<em>:</em>'+pad(homeLeave.getMinutes());$('stationLeave').textContent=fmt(stationLeave);$('duration').textContent=Math.round(result.time)+'분';$('date').textContent=deadline.getFullYear()+'. '+pad(deadline.getMonth()+1)+'. '+pad(deadline.getDate())+' 목표 막차 기준';
+ if(mins>30)setStatus('good','계산상 여유가 있습니다. 다만 열차 대기시간과 실제 시간표는 반영되지 않았습니다.');
+ else if(mins>=0)setStatus('warn','출발 시간이 가까워요. 실제 막차 시각을 공식 시간표에서 확인하고 이동하세요.');
+ else setStatus('bad','계산된 집 출발 마감 시간이 지났습니다. 다음 운행 시간표를 확인하세요.');
+ const steps=result.ids.map(id=>{const [line,name]=id.split('::');return {line,name};});let text='<b>예상 경로</b><br>'+steps.map((s,i)=>{if(i&&steps[i-1].line!==s.line)return '<span class="transfer">환승 · '+s.name+'</span>';return s.name+' ('+s.line+'호선)';}).join(' → ');
+ text+='<br><br><b>계산</b><br>목표 막차 '+fmt(deadline)+' − 예상 이동 '+Math.round(result.time)+'분 − 안전 여유 '+buffer+'분 − 집→역 '+walk+'분 = 집 출발 '+fmt(homeLeave);
+ $('route').innerHTML=text;
 }
-setNow();
-$('calc').addEventListener('click',calc);
-['last','walk','buffer','now'].forEach(id=>$(id).addEventListener(id==='walk'||id==='buffer'?'input':'change',calc));
-calc();
+async function init(){setDefaultDeadline();try{const [s,e]=await Promise.all([fetch('./stations.json').then(r=>{if(!r.ok)throw Error('stations');return r.json()}),fetch('./edges.json').then(r=>{if(!r.ok)throw Error('edges');return r.json()})]);buildGraph(s,e);setStatus('good','역·노선 데이터를 불러왔습니다. API 키 없이 브라우저 안에서 경로를 계산합니다.');calc();}catch(err){setStatus('bad','내장 역 데이터 파일을 불러오지 못했습니다. GitHub Pages가 켜져 있는지 확인하세요.');}}
+$('calc').addEventListener('click',calc);['from','to','deadline','walk','buffer'].forEach(id=>$(id).addEventListener(id==='walk'||id==='buffer'?'input':'change',calc));init();
 </script>
 </body>
 </html>
