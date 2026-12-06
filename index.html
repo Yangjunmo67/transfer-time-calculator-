@@ -65,14 +65,34 @@ function lineLabel(x){return ({A:'공항철도',B:'수인분당선',E:'용인경
 function stationLabel(name,lines){return name+' · '+lines.map(lineLabel).join('/');}
 function buildGraph(stations,edges){
  const current=stations.DATA.filter(x=>x.identifier==='CURRENT');
- for(const s of current){const id=s.line_num+'::'+s.station_nm;const node={id,name:s.station_nm,line:s.line_num};if(!nodesByName.has(s.station_nm))nodesByName.set(s.station_nm,[]);nodesByName.get(s.station_nm).push(node);if(!graph.has(id))graph.set(id,[]);}
- for(const [line,list] of Object.entries(edges)){
-  for(const e of list){const a=line+'::'+e.from,b=line+'::'+e.to;if(!graph.has(a)||!graph.has(b))continue;const t=Math.max(1,Number(e.time)||3);addEdge(a,b,t,line);addEdge(b,a,t,line);}
+ // 역 자료의 분당선 코드(B)와 간선 자료의 통합 수인분당선 코드(SU)를
+ // 그래프 생성 시점에 하나의 표준 코드로 통일한다. 노드 생성 뒤에만
+ // 정규화하면 B::역 노드와 SU::역 간선이 서로 연결되지 않는 문제가 생긴다.
+ for(const s of current){
+  const line=graphLineCode(s.line_num),id=line+'::'+s.station_nm;
+  const node={id,name:s.station_nm,line};
+  if(!nodesByName.has(s.station_nm))nodesByName.set(s.station_nm,[]);
+  if(!nodesByName.get(s.station_nm).some(n=>n.id===id))nodesByName.get(s.station_nm).push(node);
+  if(!graph.has(id))graph.set(id,[]);
  }
- // 좌표 근접만으로 환승을 추정하지 않고 검증된 환승 연결만 사용한다.
+ for(const [rawLine,list] of Object.entries(edges)){
+  if(rawLine==='TRANSFERS'||!Array.isArray(list))continue;
+  const line=graphLineCode(rawLine);
+  for(const e of list){
+   const a=line+'::'+e.from,b=line+'::'+e.to;
+   if(!graph.has(a)||!graph.has(b))continue;
+   const t=Math.max(1,Number(e.time)||3);
+   addEdge(a,b,t,line);addEdge(b,a,t,line);
+  }
+ }
+ // 환승 연결도 노선 코드를 표준화한 뒤 연결한다.
  for(const t of (edges.TRANSFERS||[])){
-  const a=t.fromLine+'::'+t.from,b=t.toLine+'::'+t.to;
-  if(graph.has(a)&&graph.has(b)){addEdge(a,b,TRANSFER_MINUTES,'환승',true);addEdge(b,a,TRANSFER_MINUTES,'환승',true);}
+  const fromLine=graphLineCode(t.fromLine),toLine=graphLineCode(t.toLine);
+  const a=fromLine+'::'+t.from,b=toLine+'::'+t.to;
+  if(graph.has(a)&&graph.has(b)){
+   addEdge(a,b,TRANSFER_MINUTES,'환승',true);
+   addEdge(b,a,TRANSFER_MINUTES,'환승',true);
+  }
  }
  const names=[...nodesByName.keys()].sort((a,b)=>a.localeCompare(b,'ko'));
  $('fromStationOptions').innerHTML=names.map(n=>'<option value="'+n.replaceAll('&','&amp;').replaceAll('"','&quot;')+'"></option>').join('');
