@@ -21,12 +21,12 @@ button{width:100%;border:0;border-radius:14px;padding:15px;background:linear-gra
 <body>
 <main>
 <nav class="top"><div class="brand"><div class="mark">☾</div><span>막차 계산</span></div><div class="pill">STATIC TIMETABLE · NO API KEY</div></nav>
-<header class="intro"><div class="eyebrow">NO API KEY · NO LIVE API</div><h1>API 키 없이,<br><span>막차 경로를 계산하세요.</span></h1><p class="lead">내장 역·노선 데이터와 열차 운행 시간표로 목표 역의 실제 출발열차를 선택하고, 출발역까지의 예상 이동시간을 계산합니다. 시간표는 내장 자료 기준이며 실시간 운행 정보는 아닙니다.</p></header>
+<header class="intro"><div class="eyebrow">NO API KEY · NO LIVE API</div><h1>API 키 없이,<br><span>막차 경로를 계산하세요.</span></h1><p class="lead">내장 역·노선 데이터와 열차 운행 시간표로 도착역의 실제 출발열차를 선택하고, 출발역까지의 예상 이동시간을 계산합니다. 시간표는 내장 자료 기준이며 실시간 운행 정보는 아닙니다.</p></header>
 <div class="layout">
 <section class="panel">
 <div class="head"><h2>이동 정보</h2><span class="step">STEP 01</span></div>
 <div class="field"><label for="from">출발역 검색</label><input id="from" type="search" list="fromStationOptions" placeholder="역 이름 입력 (예: 강남)" autocomplete="off" disabled><datalist id="fromStationOptions"></datalist></div>
-<div class="field"><label for="to">목표 역 검색 (막차를 타야 하는 역)</label><input id="to" type="search" list="toStationOptions" placeholder="역 이름 입력 (예: 서울역)" autocomplete="off" disabled><datalist id="toStationOptions"></datalist></div>
+<div class="field"><label for="to">도착역 검색 (막차를 타야 하는 역)</label><input id="to" type="search" list="toStationOptions" placeholder="역 이름 입력 (예: 서울역)" autocomplete="off" disabled><datalist id="toStationOptions"></datalist></div>
 <div class="two">
 <div class="field"><label for="walk">집 → 출발역 (분)</label><input id="walk" type="number" min="0" step="1" value="10"></div>
 <div class="field"><label for="buffer">안전 여유 (분)</label><input id="buffer" type="number" min="0" step="1" value="5"></div>
@@ -37,23 +37,23 @@ button{width:100%;border:0;border-radius:14px;padding:15px;background:linear-gra
 <div class="field"><label for="dayType">요일 구분</label><select id="dayType"><option value="DAY">평일</option><option value="SAT">토요일</option><option value="END">일요일·공휴일</option></select></div>
 </div>
 <div class="two">
-<div class="field"><label for="trainLine">목표 역 호선</label><select id="trainLine" disabled><option>CSV 불러오기</option></select></div>
+<div class="field"><label for="trainLine">도착역 호선</label><select id="trainLine" disabled><option>CSV 불러오기</option></select></div>
 <div class="field"><label for="trainDirection">방향</label><select id="trainDirection" disabled><option>CSV 불러오기</option></select></div>
 </div>
-<div class="field"><label for="deadline">목표 역에서 실제로 출발하는 열차</label><select id="deadline" disabled><option>먼저 시간표 CSV를 선택하세요</option></select></div>
+<div class="field"><label for="deadline">도착역에서 실제로 출발하는 열차</label><select id="deadline" disabled><option>먼저 시간표 CSV를 선택하세요</option></select></div>
 <p class="hint">운행 기준일의 시간표를 선택하세요. 24:00 이후 표기는 다음날 시각으로 계산됩니다.</p>
 <button id="calc" disabled>막차 도착 마감 시간 계산하기 ↗</button>
 </section>
 <section class="panel result" aria-live="polite">
 <div class="head"><h2>계산 결과</h2><span class="step">STEP 02</span></div>
 <div class="label">늦어도 집에서 출발해야 하는 시각</div>
-<div class="time" id="leave">--<em>:</em>--</div><div class="sub" id="date">목표 막차 시각 기준</div>
+<div class="time" id="leave">--<em>:</em>--</div><div class="sub" id="date">도착역 막차 시각 기준</div>
 <div class="rule"></div>
 <div class="metrics"><div class="metric"><small>출발역 출발 마감</small><strong id="stationLeave">--:--</strong></div><div class="metric"><small>예상 이동 시간</small><strong id="duration">--</strong></div></div>
 <div class="status" id="status">역 데이터를 불러오는 중입니다.</div><div class="status" id="scheduleStatus">공식 시간표 CSV를 선택하면 실제 열차 출발시각을 불러옵니다.</div><div class="route" id="route"></div>
 </section>
 </div>
-<p class="foot">주의: 목표역 열차 출발시각은 내장 시간표의 실제 기록을 사용합니다. 집→목표역 이동시간은 노선 그래프 추정값이며 열차별 연결·환승 대기까지 계산하지 않습니다. 내장 시간표는 정적 자료로 실시간 운행정보가 아니며, 서울교통공사 공식 파일의 갱신 여부를 확인하세요.<br>공식 시간표 출처: <a href="https://data.seoul.go.kr/dataList/OA-22522/F/1/datasetView.do" target="_blank" rel="noopener">서울교통공사 도시철도 열차운행시각표</a> · 노선 데이터 출처: <a href="https://github.com/ledyx/KoreaMetroData" target="_blank" rel="noopener">KoreaMetroData</a> (vertices.min.json / edges.min.json). 데이터 기준 및 누락 노선으로 인해 최신 역 정보와 다를 수 있습니다.</p>
+<p class="foot">주의: 도착역 열차 출발시각은 내장 시간표의 실제 기록을 사용합니다. 집→도착역 이동시간은 노선 그래프 추정값이며 열차별 연결·환승 대기까지 계산하지 않습니다. 내장 시간표는 정적 자료로 실시간 운행정보가 아니며, 서울교통공사 공식 파일의 갱신 여부를 확인하세요.<br>공식 시간표 출처: <a href="https://data.seoul.go.kr/dataList/OA-22522/F/1/datasetView.do" target="_blank" rel="noopener">서울교통공사 도시철도 열차운행시각표</a> · 노선 데이터 출처: <a href="https://github.com/ledyx/KoreaMetroData" target="_blank" rel="noopener">KoreaMetroData</a> (vertices.min.json / edges.min.json). 데이터 기준 및 누락 노선으로 인해 최신 역 정보와 다를 수 있습니다.</p>
 </main>
 <script>
 const $=id=>document.getElementById(id),pad=n=>String(n).padStart(2,'0'),fmt=d=>pad(d.getHours())+':'+pad(d.getMinutes());
@@ -96,10 +96,10 @@ const timetableStationAliases={'서울':['서울역'],'지제':['평택지제'],
 function scheduleStationKeys(name){return timetableStationAliases[name]||[name];}
 function targetScheduleLines(name){const graphLines=new Set((nodesByName.get(name)||[]).map(n=>String(n.line)));const lines=[];for(const key of scheduleStationKeys(name)){const stationLines=(timetableData&&timetableData.meta&&timetableData.meta.stationLines&&timetableData.meta.stationLines[key])||[];for(const line of stationLines){if(graphLines.has(String(line))&&!lines.includes(String(line)))lines.push(String(line));}/* Some bundled timetable builds have stationLines metadata that omits branches/lines such as Gyeongui-Jungang. Infer available lines from the actual station records as a fallback. */const station=(timetableData&&timetableData.data&&timetableData.data[key])||{};for(const scheduleKey of Object.keys(station)){const m=scheduleKey.match(/^(.+?)_(DAY|SAT|END)_(UP|DOWN|IN|OUT)$/);if(m&&graphLines.has(String(m[1]))&&Array.isArray(station[scheduleKey])&&station[scheduleKey].length&&!lines.includes(String(m[1])))lines.push(String(m[1]));}}return lines;}
 function targetStationLabel(name){const lines=targetScheduleLines(name);return name+' · 시간표 '+lines.map(x=>x+'호선').join('/');}
-function populateTargetStations(){const names=[...nodesByName.keys()].filter(name=>!timetableData||targetScheduleLines(name).length>0).sort((a,b)=>a.localeCompare(b,'ko'));$('toStationOptions').innerHTML=names.map(n=>'<option value="'+n.replaceAll('&','&amp;').replaceAll('"','&quot;')+'"></option>').join('');$('to').disabled=false;if(timetableData){const updated=String(timetableData.meta.updatedAt||'').slice(0,10);setScheduleMessage('내장 시간표 · 파일 업데이트 표시일 '+(updated||'확인 불가')+' · 시간표 역 '+timetableData.meta.totalStations+'개 · 검색 가능한 목표역 '+names.length+'개');}else setScheduleMessage('내장 시간표를 사용할 수 없습니다.');}
+function populateTargetStations(){const names=[...nodesByName.keys()].filter(name=>!timetableData||targetScheduleLines(name).length>0).sort((a,b)=>a.localeCompare(b,'ko'));$('toStationOptions').innerHTML=names.map(n=>'<option value="'+n.replaceAll('&','&amp;').replaceAll('"','&quot;')+'"></option>').join('');$('to').disabled=false;if(timetableData){const updated=String(timetableData.meta.updatedAt||'').slice(0,10);setScheduleMessage('내장 시간표 · 파일 업데이트 표시일 '+(updated||'확인 불가')+' · 시간표 역 '+timetableData.meta.totalStations+'개 · 검색 가능한 도착역 '+names.length+'개');}else setScheduleMessage('내장 시간표를 사용할 수 없습니다.');}
 function extractBundledTargetRows(target){const out=[],graphLines=new Set((nodesByName.get(target)||[]).map(n=>String(n.line)));for(const stationName of scheduleStationKeys(target)){const station=timetableData&&timetableData.data&&timetableData.data[stationName];if(!station)continue;for(const [key,list] of Object.entries(station)){const m=key.match(/^(.+?)_(DAY|SAT|END)_(UP|DOWN|IN|OUT)$/);if(!m||!Array.isArray(list)||!graphLines.has(m[1]))continue;const line=normLine(m[1]),day=m[2],dir=m[3];for(const item of list){if(!item||!item.t||!Number.isFinite(timeMinutes(item.t)))continue;out.push({line,day,dir,express:String(item.e||0)==='1'?'1':'0',train:String(item.no||''),dep:String(item.t),from:'',to:String(item.d||'')});}}}return out;}
 async function loadBundledTimetable(){try{const res=await fetch('./timetable.gz');if(!res.ok)throw Error('file missing');if(!('DecompressionStream' in window))throw Error('gzip unsupported');const stream=res.body.pipeThrough(new DecompressionStream('gzip'));const raw=await new Response(stream).text();const parsed=JSON.parse(raw);if(!parsed.data||!parsed.meta||!parsed.meta.stationLines)throw Error('invalid schedule schema');timetableData=parsed;const updated=String(parsed.meta.updatedAt||'').slice(0,10);setScheduleMessage('내장 시간표 · 파일 업데이트 표시일 '+(updated||'확인 불가')+' · '+parsed.meta.totalStations+'개 역');}catch(e){timetableData=null;setScheduleMessage('내장 시간표를 읽지 못했습니다. 공식 시간표 CSV를 선택하세요.');}}
-async function readTargetSchedule(){targetRows=[];const target=$('to').value;$('deadline').dataset.datetime='';if(!target){setScheduleMessage('목표 역을 선택하세요.');resetTrainSelectors();calc();return;}try{if(timetableData)targetRows=extractBundledTargetRows(target);else if(timetableFile)targetRows=extractCsvTargetRows(await readCsvFile(timetableFile),target);else{setScheduleMessage('내장 시간표를 사용할 수 없습니다. 공식 CSV를 선택하세요.');resetTrainSelectors();calc();return;}populateTrainSelectors();setScheduleMessage(targetRows.length?target+' 역의 출발 시간표 '+targetRows.length.toLocaleString()+'건 · 요일/호선/방향 구분':'해당 역의 시간표가 내장 자료에 없습니다.');}catch(e){setScheduleMessage('시간표를 읽지 못했습니다. CSV 형식과 역명을 확인하세요.');resetTrainSelectors();}calc();}
+async function readTargetSchedule(){targetRows=[];const target=$('to').value;$('deadline').dataset.datetime='';if(!target){setScheduleMessage('도착역을 선택하세요.');resetTrainSelectors();calc();return;}try{if(timetableData)targetRows=extractBundledTargetRows(target);else if(timetableFile)targetRows=extractCsvTargetRows(await readCsvFile(timetableFile),target);else{setScheduleMessage('내장 시간표를 사용할 수 없습니다. 공식 CSV를 선택하세요.');resetTrainSelectors();calc();return;}populateTrainSelectors();setScheduleMessage(targetRows.length?target+' 역의 출발 시간표 '+targetRows.length.toLocaleString()+'건 · 요일/호선/방향 구분':'해당 역의 시간표가 내장 자료에 없습니다.');}catch(e){setScheduleMessage('시간표를 읽지 못했습니다. CSV 형식과 역명을 확인하세요.');resetTrainSelectors();}calc();}
 function setScheduleMessage(msg){const el=$('scheduleStatus');if(el)el.textContent=msg;}
 function resetTrainSelectors(){['trainLine','trainDirection','deadline'].forEach(id=>{$(id).innerHTML='<option value="">시간표 선택 필요</option>';$(id).disabled=true;});}
 function populateTrainSelectors(){
@@ -119,15 +119,15 @@ function applySelectedTrain(){
 }
 function calc(){
  if(!ready)return;const from=$('from').value,to=$('to').value,deadlineVal=$('deadline').dataset.datetime,walk=Number($('walk').value),buffer=Number($('buffer').value),deadline=new Date(deadlineVal);
- if(!from||!to||from===to||!deadlineVal||!Number.isFinite(deadline.getTime())||$('walk').value===''||$('buffer').value===''||!Number.isFinite(walk)||!Number.isFinite(buffer)||walk<0||buffer<0){setStatus('bad','출발역·목표 역·막차 시각과 이동 시간을 올바르게 입력하세요.');$('route').textContent='';return;}
+ if(!from||!to||from===to||!deadlineVal||!Number.isFinite(deadline.getTime())||$('walk').value===''||$('buffer').value===''||!Number.isFinite(walk)||!Number.isFinite(buffer)||walk<0||buffer<0){setStatus('bad','출발역·도착역·막차 시각과 이동 시간을 올바르게 입력하세요.');$('route').textContent='';return;}
  const result=shortestRoute(from,to);if(!result){setStatus('bad','선택한 두 역 사이의 경로를 찾지 못했습니다. 역 데이터에 포함되지 않았을 수 있습니다.');$('route').textContent='';return;}
  const stationLeave=new Date(deadline.getTime()-result.time*60000-buffer*60000),homeLeave=new Date(stationLeave.getTime()-walk*60000),mins=Math.floor((homeLeave-new Date())/60000);
- $('leave').innerHTML=pad(homeLeave.getHours())+'<em>:</em>'+pad(homeLeave.getMinutes());$('stationLeave').textContent=fmt(stationLeave);$('duration').textContent=Math.round(result.time)+'분';$('date').textContent=deadline.getFullYear()+'. '+pad(deadline.getMonth()+1)+'. '+pad(deadline.getDate())+' 목표 막차 기준';
+ $('leave').innerHTML=pad(homeLeave.getHours())+'<em>:</em>'+pad(homeLeave.getMinutes());$('stationLeave').textContent=fmt(stationLeave);$('duration').textContent=Math.round(result.time)+'분';$('date').textContent=deadline.getFullYear()+'. '+pad(deadline.getMonth()+1)+'. '+pad(deadline.getDate())+' 도착역 막차 기준';
  if(mins>30)setStatus('good','선택한 열차는 공식 시간표에 등록된 출발시각입니다. 이동시간은 노선 그래프의 추정값이므로 환승·대기시간을 추가로 고려하세요.');
  else if(mins>=0)setStatus('warn','출발 시간이 가까워요. 선택한 열차의 실제 출발시각을 기준으로 계산했지만, 이동시간은 추정값입니다.');
  else setStatus('bad','계산된 집 출발 마감 시간이 지났습니다. 더 이른 실제 출발열차를 선택하세요.');
  const steps=result.ids.map(id=>{const [line,name]=id.split('::');return {line,name};});let text='<b>예상 경로</b><br>'+steps.map((s,i)=>{if(i&&steps[i-1].line!==s.line)return '<span class="transfer">환승 · '+s.name+'</span>';return s.name+' ('+s.line+'호선)';}).join(' → ');
- text+='<br><br><b>계산</b><br>목표 막차 '+fmt(deadline)+' − 예상 이동 '+Math.round(result.time)+'분 − 안전 여유 '+buffer+'분 − 집→역 '+walk+'분 = 집 출발 '+fmt(homeLeave);
+ text+='<br><br><b>계산</b><br>도착역 막차 '+fmt(deadline)+' − 예상 이동 '+Math.round(result.time)+'분 − 안전 여유 '+buffer+'분 − 집→역 '+walk+'분 = 집 출발 '+fmt(homeLeave);
  $('route').innerHTML=text;
 }
 async function init(){defaultServiceDate();try{const [s,e]=await Promise.all([fetch('./stations.json').then(r=>{if(!r.ok)throw Error('stations');return r.json()}),fetch('./edges.json').then(r=>{if(!r.ok)throw Error('edges');return r.json()})]);buildGraph(s,e);await loadBundledTimetable();if(timetableData)populateTargetStations();setStatus('good','역·노선 데이터를 불러왔습니다. API 키 없이 경로를 계산합니다.');if($('to').value)readTargetSchedule();calc();}catch(err){setStatus('bad','내장 역 데이터 파일을 불러오지 못했습니다. GitHub Pages가 켜져 있는지 확인하세요.');}}
