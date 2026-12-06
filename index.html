@@ -52,7 +52,7 @@ button{width:100%;border:0;border-radius:14px;padding:15px;background:linear-gra
 <div class="status" id="scheduleStatus">내장 시간표와 환승 5분을 기준으로 계산합니다.</div>
 </section>
 </div>
-<p class="foot">주의: 출발·환승역의 열차 출발시각은 내장 시간표를 사용하고, 환승 대기 5분을 적용합니다. 역간 이동시간은 노선 그래프의 추정값이며 실시간 운행정보는 아닙니다. 내장 시간표는 정적 자료입니다.<br>공식 시간표 출처: <a href="https://data.seoul.go.kr/dataList/OA-22522/F/1/datasetView.do" target="_blank" rel="noopener">서울교통공사 도시철도 열차운행시각표</a> · 노선 데이터 출처: <a href="https://github.com/ledyx/KoreaMetroData" target="_blank" rel="noopener">KoreaMetroData</a> (vertices.min.json / edges.min.json). 데이터 기준 및 누락 노선으로 인해 최신 역 정보와 다를 수 있습니다.</p>
+<p class="foot">주의: 출발·환승역의 열차 출발시각은 내장 시간표를 사용합니다. 동일 열차번호가 다음 역 시간표에서도 확인되면 두 역의 실제 출발시각 차이로 역간 시간을 산정하고, 일치 자료가 없을 때만 노선 그래프 추정값을 사용합니다. 역 도착시각은 정차시간을 고려한 추정치이며 실시간 운행정보가 아닙니다.<br>공식 시간표 출처: <a href="https://data.seoul.go.kr/dataList/OA-22522/F/1/datasetView.do" target="_blank" rel="noopener">서울교통공사 도시철도 열차운행시각표</a> · 노선 데이터 출처: <a href="https://github.com/ledyx/KoreaMetroData" target="_blank" rel="noopener">KoreaMetroData</a> (vertices.min.json / edges.min.json). 데이터 기준 및 누락 노선으로 인해 최신 역 정보와 다를 수 있습니다.</p>
 </main>
 <script>
 const $=id=>document.getElementById(id),pad=n=>String(n).padStart(2,'0'),fmt=d=>pad(d.getHours())+':'+pad(d.getMinutes());
@@ -162,8 +162,23 @@ function lineNextStation(stationName,line,terminal,targetName){
  // cannot be resolved on this line, reject it rather than inventing a route.
  return null;
 }
+function scheduledRideMinutes(fromStation,toStation,train,day,fallback){
+ // 같은 열차번호가 다음 역 시간표에도 있으면 실제 시간표의 출발시각 차이로
+ // 역간 소요시간을 추정한다. 열차번호가 없거나 매칭되지 않을 때만 그래프 값을 쓴다.
+ if(train&&train.train){
+  const nextRows=stationDepartures(toStation,train.line,day);
+  const match=nextRows.find(x=>x.train===train.train&&x.terminal===train.terminal);
+  if(match){
+   let diff=match.minutes-train.minutes;
+   if(diff<=0)diff+=1440;
+   if(diff>0&&diff<=180)return Math.max(1,diff-1);
+  }
+ }
+ return fallback;
+}
 function buildMovementMap(day,targetName){
- const map=new Map(),nextCache=new Map();
+ const map=new Map(),nextCache=new Map(),departureCache=new Map();
+ const departuresAt=(name,line)=>{const k=name+'|'+line;if(!departureCache.has(k))departureCache.set(k,stationDepartures(name,line,day));return departureCache.get(k);};
  for(const stationName of nodesByName.keys()){
   const rows=stationDepartures(stationName,null,day);
   for(const r of rows){
@@ -175,7 +190,13 @@ function buildMovementMap(day,targetName){
    if(!map.has(key))map.set(key,new Map());
    const byNext=map.get(key);
    if(!byNext.has(next.station))byNext.set(next.station,[]);
-   byNext.get(next.station).push({...r,nextStation:next.station,ride:next.time});
+   const nextRows=departuresAt(next.station,r.line);
+   let ride=next.time;
+   if(r.train){
+    const match=nextRows.find(x=>x.train===r.train&&x.terminal===r.terminal);
+    if(match){let diff=match.minutes-r.minutes;if(diff<=0)diff+=1440;if(diff>0&&diff<=180)ride=Math.max(1,diff-1);}
+   }
+   byNext.get(next.station).push({...r,nextStation:next.station,ride});
   }
  }
  for(const byNext of map.values())for(const rows of byNext.values())rows.sort((a,b)=>a.minutes-b.minutes);
@@ -183,10 +204,11 @@ function buildMovementMap(day,targetName){
 }
 function runCandidate(candidate,from,to,day,movementMap){
  const first=lineNextStation(from,candidate.line,candidate.terminal,to);if(!first)return null;
- const firstArrival=candidate.minutes+first.time;
+ const firstRide=scheduledRideMinutes(from,first.station,candidate,day,first.time);
+ const firstArrival=candidate.minutes+firstRide;
  const startKey=from+'::'+candidate.line,firstKey=first.station+'::'+candidate.line;
  const best=new Map([[firstKey,firstArrival]]),prev=new Map(),visited=new Set(),transferCount=new Map([[firstKey,0]]);
- prev.set(firstKey,{from:startKey,edge:{line:candidate.line,time:first.time},depart:candidate.minutes,train:candidate.train,terminal:candidate.terminal});
+ prev.set(firstKey,{from:startKey,edge:{line:candidate.line,time:firstRide},depart:candidate.minutes,train:candidate.train,terminal:candidate.terminal});
  while(true){
   let u=null,arrival=Infinity;for(const [key,t] of best)if(!visited.has(key)&&t<arrival){u=key;arrival=t;}
   if(u===null)return null;
