@@ -137,17 +137,22 @@ function lineNextStation(stationName,line,terminal,targetName){
  return null;
 }
 function buildMovementMap(day,targetName){
- const map=new Map();
+ const map=new Map(),nextCache=new Map();
  for(const stationName of nodesByName.keys()){
   const rows=stationDepartures(stationName,null,day);
   for(const r of rows){
-   const next=lineNextStation(stationName,r.line,r.terminal,targetName);if(!next)continue;
+   const cacheKey=stationName+'|'+r.line+'|'+r.terminal+'|'+targetName;
+   let next=nextCache.get(cacheKey);
+   if(next===undefined){next=lineNextStation(stationName,r.line,r.terminal,targetName);nextCache.set(cacheKey,next||null);}
+   if(!next)continue;
    const key=stationName+'::'+r.line;
    if(!map.has(key))map.set(key,new Map());
-   const byNext=map.get(key),old=byNext.get(next.station);
-   if(!old||r.minutes<old.minutes)byNext.set(next.station,{...r,nextStation:next.station,ride:next.time});
+   const byNext=map.get(key);
+   if(!byNext.has(next.station))byNext.set(next.station,[]);
+   byNext.get(next.station).push({...r,nextStation:next.station,ride:next.time});
   }
  }
+ for(const byNext of map.values())for(const rows of byNext.values())rows.sort((a,b)=>a.minutes-b.minutes);
  return map;
 }
 function runCandidate(candidate,from,to,day,movementMap){
@@ -168,9 +173,10 @@ function runCandidate(candidate,from,to,day,movementMap){
   visited.add(u);
   // Board the earliest scheduled train for each possible next station after arrival.
   const moves=movementMap.get(u);
-  if(moves)for(const move of moves.values()){
-   if(move.minutes<arrival)continue;
-   const v=move.nextStation+'::'+line,nt=move.minutes+move.ride;
+  if(moves)for(const [nextStation,departures] of moves){
+   let move=null;for(const item of departures){if(item.minutes>=arrival){move=item;break;}}
+   if(!move)continue;
+   const v=nextStation+'::'+line,nt=move.minutes+move.ride;
    if(nt<(best.get(v)??Infinity)){best.set(v,nt);prev.set(v,{from:u,edge:{line,time:move.ride},depart:move.minutes,train:move.train,terminal:move.terminal});}
   }
   // Transfer at the same station; five minutes are required before boarding the next line.
