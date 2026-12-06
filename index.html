@@ -230,7 +230,7 @@ function autoSelectLastTrain(){
   return;
  }
  currentResult=result;
- $('autoTrainInfo').textContent=from+'역 '+displayAbsTime($('serviceDate').value,result.departure)+' 출발 → '+to+'역 '+displayAbsTime($('serviceDate').value,result.arrival)+' 도착 예상 · 환승 5분 포함';
+ $('autoTrainInfo').textContent=from+'역에서 '+to+'역까지 갈 수 있는 가장 늦은 출발 열차: '+displayAbsTime($('serviceDate').value,result.departure)+' · 환승 5분 포함';
 }
 function setScheduleMessage(msg){const el=$('scheduleStatus');if(el)el.textContent=msg;}
 function resetTrainSelectors(){['trainLine','trainDirection','deadline'].forEach(id=>{$(id).innerHTML='<option value="">시간표 선택 필요</option>';$(id).disabled=true;});}
