@@ -21,7 +21,7 @@ button{width:100%;border:0;border-radius:14px;padding:15px;background:linear-gra
 <body>
 <main>
 <nav class="top"><div class="brand"><div class="mark">☾</div><span>막차 계산</span></div><div class="pill">STATIC TIMETABLE · NO API KEY</div></nav>
-<header class="intro"><div class="eyebrow">NO API KEY · NO LIVE API</div><h1>API 키 없이,<br><span>막차 경로를 계산하세요.</span></h1><p class="lead">내장 역·노선 데이터와 열차 운행 시간표로 도착역의 실제 출발열차를 선택하고, 출발역까지의 예상 이동시간을 계산합니다. 시간표는 내장 자료 기준이며 실시간 운행 정보는 아닙니다.</p></header>
+<header class="intro"><div class="eyebrow">NO API KEY · NO LIVE API</div><h1>API 키 없이,<br><span>막차 경로를 계산하세요.</span></h1><p class="lead">내장 열차 시간표에서 출발역을 기준으로 환승 연결을 확인해, 목적지까지 갈 수 있는 가장 늦은 출발 열차를 찾습니다. 환승은 매번 5분으로 계산합니다. 시간표는 내장 자료 기준이며 실시간 운행 정보는 아닙니다.</p></header>
 <div class="layout">
 <section class="panel">
 <div class="head"><h2>이동 정보</h2><span class="step">STEP 01</span></div>
@@ -36,7 +36,7 @@ button{width:100%;border:0;border-radius:14px;padding:15px;background:linear-gra
 <div class="field"><label for="serviceDate">운행 기준일</label><input id="serviceDate" type="date"></div>
 <div class="field"><label for="dayType">요일 구분</label><select id="dayType"><option value="DAY">평일</option><option value="SAT">토요일</option><option value="END">일요일·공휴일</option></select></div>
 </div>
-<div class="status" id="autoTrainInfo">출발역과 도착역을 입력하면 경로 시간표를 자동으로 확인합니다.</div>
+<div class="status" id="autoTrainInfo">출발역과 도착역을 입력하면 환승 5분을 포함해 연결 가능한 마지막 열차를 찾습니다.</div>
 <div style="display:none"><select id="trainLine"><option></option></select><select id="trainDirection"><option></option></select><select id="deadline"><option></option></select></div>
 <p class="hint">운행 기준일의 시간표를 선택하세요. 24:00 이후 표기는 다음날 시각으로 계산됩니다.</p>
 <button id="calc" disabled>막차 도착 마감 시간 계산하기 ↗</button>
@@ -50,7 +50,7 @@ button{width:100%;border:0;border-radius:14px;padding:15px;background:linear-gra
 <div class="status" id="status">역 데이터를 불러오는 중입니다.</div><div class="status" id="scheduleStatus">공식 시간표 CSV를 선택하면 실제 열차 출발시각을 불러옵니다.</div><div class="route" id="route"></div>
 </section>
 </div>
-<p class="foot">주의: 도착역 열차 출발시각은 내장 시간표의 실제 기록을 사용합니다. 집→도착역 이동시간은 노선 그래프 추정값이며 열차별 연결·환승 대기까지 계산하지 않습니다. 내장 시간표는 정적 자료로 실시간 운행정보가 아니며, 서울교통공사 공식 파일의 갱신 여부를 확인하세요.<br>공식 시간표 출처: <a href="https://data.seoul.go.kr/dataList/OA-22522/F/1/datasetView.do" target="_blank" rel="noopener">서울교통공사 도시철도 열차운행시각표</a> · 노선 데이터 출처: <a href="https://github.com/ledyx/KoreaMetroData" target="_blank" rel="noopener">KoreaMetroData</a> (vertices.min.json / edges.min.json). 데이터 기준 및 누락 노선으로 인해 최신 역 정보와 다를 수 있습니다.</p>
+<p class="foot">주의: 출발·환승역의 열차 출발시각은 내장 시간표를 사용하고, 환승 대기 5분을 적용합니다. 역간 이동시간은 노선 그래프의 추정값이며 실시간 운행정보는 아닙니다. 내장 시간표는 정적 자료로 실시간 운행정보가 아니며, 서울교통공사 공식 파일의 갱신 여부를 확인하세요.<br>공식 시간표 출처: <a href="https://data.seoul.go.kr/dataList/OA-22522/F/1/datasetView.do" target="_blank" rel="noopener">서울교통공사 도시철도 열차운행시각표</a> · 노선 데이터 출처: <a href="https://github.com/ledyx/KoreaMetroData" target="_blank" rel="noopener">KoreaMetroData</a> (vertices.min.json / edges.min.json). 데이터 기준 및 누락 노선으로 인해 최신 역 정보와 다를 수 있습니다.</p>
 </main>
 <script>
 const $=id=>document.getElementById(id),pad=n=>String(n).padStart(2,'0'),fmt=d=>pad(d.getHours())+':'+pad(d.getMinutes());
@@ -193,7 +193,7 @@ function absoluteTime(date,minutes){const d=new Date(date+'T00:00:00');d.setMinu
 function displayAbsTime(date,minutes){const d=absoluteTime(date,minutes);return fmt(d)+(d.getDate()!==new Date(date+'T00:00:00').getDate()?' (+1일)':'');}
 function autoSelectLastTrain(){
  const from=$('from').value,to=$('to').value,day=$('dayType').value,select=$('deadline');
- select.dataset.datetime='';
+ select.dataset.datetime='';select.dataset.result='';
  if(!from||!to||from===to||!timetableData){$('autoTrainInfo').textContent='출발역과 도착역을 입력하면 실제 시간표로 연결 가능한 마지막 열차를 찾습니다.';return;}
  const result=findLatestFeasibleTrain(from,to,day);
  if(!result){$('autoTrainInfo').textContent='시간표에서 환승 5분을 확보해 도착할 수 있는 열차를 찾지 못했습니다. 다른 요일이나 경로를 확인하세요.';return;}
