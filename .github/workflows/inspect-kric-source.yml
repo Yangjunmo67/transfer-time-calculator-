@@ -1,0 +1,31 @@
+name: Inspect static Korail timetable download
+on:
+  push:
+    paths:
+      - '.github/workflows/inspect-kric-source.yml'
+jobs:
+  inspect:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Inspect static download page
+        run: |
+          python - <<'PY'
+          import requests, re
+          from html.parser import HTMLParser
+          url = "https://data.kric.go.kr/rips/M_01_01/detail.do?id=900"
+          r = requests.get(url, timeout=30)
+          print("STATUS", r.status_code, "URL", r.url, "TYPE", r.headers.get("content-type"), "SIZE", len(r.content))
+          text = r.text
+          for pattern in ["xlsx", "xls", "download", "fileDown", "attach", "첨부", "다운로드"]:
+              print("\\nMATCH", pattern)
+              for m in list(re.finditer(pattern, text, re.I))[:12]:
+                  print(text[max(0,m.start()-300):m.start()+500].replace("\\n"," ")[:900])
+          class P(HTMLParser):
+              def handle_starttag(self, tag, attrs):
+                  a=dict(attrs)
+                  if tag=="a" and any(k in str(a).lower() for k in ["download","file","xls"]):
+                      print("ANCHOR",a)
+                  if tag=="form":
+                      print("FORM",a)
+          P().feed(text)
+          PY
