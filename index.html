@@ -64,7 +64,7 @@ function setDefaultDeadline(){const d=new Date();d.setSeconds(0,0);d.setHours(23
 function lineLabel(x){return ({A:'공항철도',B:'수인분당선',E:'용인경전철',G:'경춘선',GG:'김포골드라인',I:'인천1호선',I2:'인천2호선',K:'경의중앙선',KK:'경강선',M:'인천공항 자기부상선',S:'신분당선',SU:'수인분당선',SL:'신림선',GTX:'GTX-A',U:'의정부경전철',UI:'우이신설선',W:'서해선'}[String(x)]||String(x)+'호선');}
 function stationLabel(name,lines){return name+' · '+lines.map(lineLabel).join('/');}
 function escapeOption(value){return String(value).replaceAll('&','&amp;').replaceAll('"','&quot;').replaceAll('<','&lt;').replaceAll('>','&gt;');}
-function stationOptionHtml(names){return names.map(name=>{const variants=names.filter(other=>stationKeyNorm(other)===stationKeyNorm(name));const lines=(nodesByName.get(name)||[]).map(n=>n.line);const lineText=lines.map(lineLabel).join('/');const base=String(name).replace(/\\([^)]*\\)/g,'').trim();const label=variants.length>1?base+' ('+lineText+')':stationLabel(name,lines);return '<option value="'+escapeOption(name)+'" label="'+escapeOption(label)+'"></option>';}).join('');}
+function stationOptionHtml(names){return names.map(name=>{const variants=names.filter(other=>stationKeyNorm(other)===stationKeyNorm(name));const lines=(nodesByName.get(name)||[]).map(n=>n.line);const lineText=lines.map(lineLabel).join('/');const base=String(name).replace(/\([^)]*\)/g,'').trim();const label=variants.length>1?base+' ('+lineText+')':stationLabel(name,lines);return '<option value="'+escapeOption(name)+'" label="'+escapeOption(label)+'"></option>';}).join('');}
 function buildGraph(stations,edges){
  const current=stations.DATA.filter(x=>x.identifier==='CURRENT');
  // 역 자료의 분당선 코드(B)와 간선 자료의 통합 수인분당선 코드(SU)를
