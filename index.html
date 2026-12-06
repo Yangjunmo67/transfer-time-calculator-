@@ -59,7 +59,8 @@ function addEdge(a,b,time,line,transfer=false){if(!graph.has(a))graph.set(a,[]);
 function setStatus(kind,msg){const s=$('status');s.className='status '+kind;s.textContent=msg;}
 function localInput(d){return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())+'T'+pad(d.getHours())+':'+pad(d.getMinutes());}
 function setDefaultDeadline(){const d=new Date();d.setSeconds(0,0);d.setHours(23,50);if(d<=new Date())d.setDate(d.getDate()+1);$('deadline').value=localInput(d);}
-function stationLabel(name,lines){return name+' · '+lines.map(x=>x==='A'?'공항철도':x==='K'?'경의중앙선':x==='S'?'신분당선':x+'호선').join('/');}
+function lineLabel(x){return ({A:'공항철도',B:'분당선',E:'용인경전철',G:'경춘선',GG:'김포골드라인',I:'인천1호선',I2:'인천2호선',K:'경의중앙선',KK:'경강선',M:'인천공항 자기부상선',S:'신분당선',SU:'수인선',U:'의정부경전철',UI:'우이신설선',W:'서해선'}[String(x)]||String(x)+'호선');}
+function stationLabel(name,lines){return name+' · '+lines.map(lineLabel).join('/');}
 function buildGraph(stations,edges){
  const current=stations.DATA.filter(x=>x.identifier==='CURRENT');
  for(const s of current){const id=s.line_num+'::'+s.station_nm;const node={id,name:s.station_nm,line:s.line_num};if(!nodesByName.has(s.station_nm))nodesByName.set(s.station_nm,[]);nodesByName.get(s.station_nm).push(node);if(!graph.has(id))graph.set(id,[]);}
@@ -81,7 +82,7 @@ function shortestRoute(startName,endName){
 }
 
 function csvFields(line){const out=[];let field='',quoted=false;for(let i=0;i<line.length;i++){const ch=line[i];if(ch==='"'){if(quoted&&line[i+1]==='"'){field+='"';i++;}else quoted=!quoted;}else if(ch===','&&!quoted){out.push(field);field='';}else field+=ch;}out.push(field);return out;}
-function normLine(v){const s=String(v||'').trim();const m=s.match(/[1-9]/);return m?m[0]:s;}
+function normLine(v){const s=String(v||'').trim();if(/^(I2|SU|GG|KK|UI|A|B|E|G|I|K|M|S|U|W)$/i.test(s))return s.toUpperCase();if(/^\d+$/.test(s))return String(Number(s));const m=s.match(/^([1-9])호선$/);if(m)return m[1];if(s.includes('경의중앙'))return 'K';if(s.includes('경춘'))return 'G';if(s.includes('공항철도'))return 'A';return s;}
 function timeMinutes(v){const m=String(v||'').trim().match(/^(\d{1,2}):(\d{2})(?::\d{2})?$/);return m?Number(m[1])*60+Number(m[2]):NaN;}
 function showTime(v){const m=String(v||'').trim().match(/^(\d{1,2}):(\d{2})(?::\d{2})?$/);if(!m)return String(v||'');const hour=Number(m[1]);return pad(hour%24)+':'+m[2]+(hour>=24?' (+1일)':'');}
 function localDateTime(date,minutes){const d=new Date(date+'T00:00:00');d.setMinutes(minutes);return localInput(d);}
@@ -89,11 +90,12 @@ function defaultServiceDate(){const d=new Date();$('serviceDate').value=d.getFul
 function getField(row,keys){for(const k of keys){if(row&&row[k]!==undefined&&row[k]!==null&&String(row[k]).trim()!=="")return row[k];}return "";}
 function convertCsvRow(row){let day=String(getField(row,['주중주말','요일','dayType','day_type','day'])).trim().toUpperCase();if(['1','평일','WEEKDAY','WEEKDAYS'].includes(day))day='DAY';if(['2','토요일','SATURDAY'].includes(day))day='SAT';if(['3','일요일','공휴일','휴일','SUNDAY','HOLIDAY'].includes(day))day='END';let express=String(getField(row,['급행여부','급행','express','isExpress'])||'0').trim().toLowerCase();if(['true','yes','급행'].includes(express))express='1';return {line:normLine(getField(row,['호선','line','line_num','route'])),day,dir:String(getField(row,['방향','상하행','direction','dir'])).trim().toUpperCase(),express,train:String(getField(row,['열차코드','열차번호','trainCode','train_code','train_id'])).trim(),dep:String(getField(row,['열차출발시간','출발시간','departure','dep_time','departureTime'])).trim(),from:String(getField(row,['출발역','출발역명','origin','start_station'])).trim(),to:String(getField(row,['도착역','도착역명','destination','end_station'])).trim()};}
 function extractCsvTargetRows(raw,target){const lines=raw.split(/\r?\n/);if(!lines.length)throw Error('empty CSV');const head=csvFields(lines[0]).map(x=>x.replace(/^\uFEFF/,'').trim());const ix={};head.forEach((x,i)=>ix[x]=i);const required=['호선','역사명','주중주말','방향','급행여부','열차코드','열차출발시간'];if(required.some(x=>ix[x]===undefined))throw Error('CSV header mismatch');const targets=new Set(scheduleStationKeys(target));const graphLines=new Set((nodesByName.get(target)||[]).map(n=>String(n.line)));const out=[];for(let i=1;i<lines.length;i++){if(!lines[i])continue;const fields=csvFields(lines[i]);if(!targets.has(String(fields[ix['역사명']]||'').trim()))continue;const obj={};head.forEach((h,j)=>obj[h]=fields[j]||'');const r=convertCsvRow(obj);if(!graphLines.has(r.line)||!r.dep||!Number.isFinite(timeMinutes(r.dep)))continue;out.push(r);}return out;}
-const timetableStationAliases={'서울':['서울역'],'지제':['평택지제'],'당고개':['불암산'],'총신대입구(이수)':['총신대입구','이수'],'뚝섬유원지':['자양'],'양평(경의중앙선)':['양평']};
-function scheduleStationKeys(name){return timetableStationAliases[name]||[name];}
+const timetableStationAliases={'서울':['서울역'],'지제':['평택지제'],'당고개':['불암산'],'총신대입구(이수)':['총신대입구','이수'],'뚝섬유원지':['자양'],'양평(경의중앙선)':['양평'],'용문':['용문역']};
+function stationKeyNorm(name){return String(name||'').replace(/\s+/g,'').replace(/역$/,'').replace(/\([^)]*\)/g,'').replace(/[·ㆍ]/g,'').toLowerCase();}
+function scheduleStationKeys(name){const keys=[name,...(timetableStationAliases[name]||[])];if(timetableData&&timetableData.data){const wanted=new Set(keys.map(stationKeyNorm));for(const key of Object.keys(timetableData.data)){if(wanted.has(stationKeyNorm(key))&&!keys.includes(key))keys.push(key);}}return [...new Set(keys)];}
 function targetScheduleLines(name){const graphLines=new Set((nodesByName.get(name)||[]).map(n=>String(n.line)));const lines=[];for(const key of scheduleStationKeys(name)){const stationLines=(timetableData&&timetableData.meta&&timetableData.meta.stationLines&&timetableData.meta.stationLines[key])||[];for(const line of stationLines){if(graphLines.has(String(line))&&!lines.includes(String(line)))lines.push(String(line));}/* Some bundled timetable builds have stationLines metadata that omits branches/lines such as Gyeongui-Jungang. Infer available lines from the actual station records as a fallback. */const station=(timetableData&&timetableData.data&&timetableData.data[key])||{};for(const scheduleKey of Object.keys(station)){const m=scheduleKey.match(/^(.+?)_(DAY|SAT|END)_(UP|DOWN|IN|OUT)$/);if(m&&graphLines.has(String(m[1]))&&Array.isArray(station[scheduleKey])&&station[scheduleKey].length&&!lines.includes(String(m[1])))lines.push(String(m[1]));}}return lines;}
 function targetStationLabel(name){const lines=targetScheduleLines(name);return name+' · 시간표 '+lines.map(x=>x+'호선').join('/');}
-function populateTargetStations(){const names=[...nodesByName.keys()].filter(name=>!timetableData||targetScheduleLines(name).length>0).sort((a,b)=>a.localeCompare(b,'ko'));$('toStationOptions').innerHTML=names.map(n=>'<option value="'+n.replaceAll('&','&amp;').replaceAll('"','&quot;')+'"></option>').join('');$('to').disabled=false;if(timetableData){const updated=String(timetableData.meta.updatedAt||'').slice(0,10);setScheduleMessage('내장 시간표 · 파일 업데이트 표시일 '+(updated||'확인 불가')+' · 시간표 역 '+timetableData.meta.totalStations+'개 · 검색 가능한 도착역 '+names.length+'개');}else setScheduleMessage('내장 시간표를 사용할 수 없습니다.');}
+function populateTargetStations(){const names=[...nodesByName.keys()].sort((a,b)=>a.localeCompare(b,'ko'));$('toStationOptions').innerHTML=names.map(n=>'<option value="'+n.replaceAll('&','&amp;').replaceAll('"','&quot;')+'"></option>').join('');$('to').disabled=false;if(timetableData){const updated=String(timetableData.meta.updatedAt||'').slice(0,10),available=names.filter(name=>targetScheduleLines(name).length>0).length;setScheduleMessage('내장 시간표 · 표시일 '+(updated||'확인 불가')+' · 역-노선 데이터 '+names.length+'개 · 시간표 연결 확인 가능 '+available+'개. 시간표가 없는 역도 검색 목록에 표시됩니다.');}else setScheduleMessage('내장 시간표를 사용할 수 없습니다.');}
 function extractBundledTargetRows(target){const out=[],graphLines=new Set((nodesByName.get(target)||[]).map(n=>String(n.line)));for(const stationName of scheduleStationKeys(target)){const station=timetableData&&timetableData.data&&timetableData.data[stationName];if(!station)continue;for(const [key,list] of Object.entries(station)){const m=key.match(/^(.+?)_(DAY|SAT|END)_(UP|DOWN|IN|OUT)$/);if(!m||!Array.isArray(list)||!graphLines.has(m[1]))continue;const line=normLine(m[1]),day=m[2],dir=m[3];for(const item of list){if(!item||!item.t||!Number.isFinite(timeMinutes(item.t)))continue;out.push({line,day,dir,express:String(item.e||0)==='1'?'1':'0',train:String(item.no||''),dep:String(item.t),from:'',to:String(item.d||'')});}}}return out;}
 async function loadBundledTimetable(){try{const res=await fetch('./timetable.gz');if(!res.ok)throw Error('file missing');if(!('DecompressionStream' in window))throw Error('gzip unsupported');const stream=res.body.pipeThrough(new DecompressionStream('gzip'));const raw=await new Response(stream).text();const parsed=JSON.parse(raw);if(!parsed.data||!parsed.meta||!parsed.meta.stationLines)throw Error('invalid schedule schema');timetableData=parsed;const updated=String(parsed.meta.updatedAt||'').slice(0,10);setScheduleMessage('내장 시간표 · 파일 업데이트 표시일 '+(updated||'확인 불가')+' · '+parsed.meta.totalStations+'개 역');}catch(e){timetableData=null;setScheduleMessage('내장 시간표를 읽지 못했습니다. 공식 시간표 CSV를 선택하세요.');}}
 async function readTargetSchedule(){targetRows=[];const target=$('to').value;$('deadline').dataset.datetime='';if(!target){setScheduleMessage('도착역을 선택하세요.');resetTrainSelectors();calc();return;}try{if(timetableData)targetRows=extractBundledTargetRows(target);else if(timetableFile)targetRows=extractCsvTargetRows(await readCsvFile(timetableFile),target);else{setScheduleMessage('내장 시간표를 사용할 수 없습니다. 공식 CSV를 선택하세요.');resetTrainSelectors();calc();return;}populateTrainSelectors();setScheduleMessage(targetRows.length?target+' 역의 출발 시간표 '+targetRows.length.toLocaleString()+'건 · 요일/호선/방향 구분':'해당 역의 시간표가 내장 자료에 없습니다.');}catch(e){setScheduleMessage('시간표를 읽지 못했습니다. CSV 형식과 역명을 확인하세요.');resetTrainSelectors();}calc();}
@@ -159,7 +161,7 @@ function runCandidate(candidate,from,to,day,movementMap){
  const first=lineNextStation(from,candidate.line,candidate.terminal,to);if(!first)return null;
  const firstArrival=candidate.minutes+first.time;
  const startKey=from+'::'+candidate.line,firstKey=first.station+'::'+candidate.line;
- const best=new Map([[firstKey,firstArrival]]),prev=new Map(),visited=new Set();
+ const best=new Map([[firstKey,firstArrival]]),prev=new Map(),visited=new Set(),transferCount=new Map([[firstKey,0]]);
  prev.set(firstKey,{from:startKey,edge:{line:candidate.line,time:first.time},depart:candidate.minutes,train:candidate.train,terminal:candidate.terminal});
  while(true){
   let u=null,arrival=Infinity;for(const [key,t] of best)if(!visited.has(key)&&t<arrival){u=key;arrival=t;}
@@ -168,7 +170,7 @@ function runCandidate(candidate,from,to,day,movementMap){
   if(station===to){
    const states=[];let cur=u;while(cur&&cur!==startKey){const [ln,...nm]=cur.split('::');states.unshift({line:ln,station:nm.join('::'),time:best.get(cur)});cur=prev.get(cur)?.from;}
    const path=[{line:candidate.line,station:from,time:candidate.minutes,train:candidate.train},...states];
-   return {departure:candidate.minutes,arrival,elapsed:arrival-candidate.minutes,path,candidate};
+   return {from,to,departure:candidate.minutes,arrival,elapsed:arrival-candidate.minutes,path,candidate};
   }
   visited.add(u);
   // Board the earliest scheduled train for each possible next station after arrival.
@@ -177,10 +179,10 @@ function runCandidate(candidate,from,to,day,movementMap){
    let move=null;for(const item of departures){if(item.minutes>=arrival){move=item;break;}}
    if(!move)continue;
    const v=nextStation+'::'+line,nt=move.minutes+move.ride;
-   if(nt<(best.get(v)??Infinity)){best.set(v,nt);prev.set(v,{from:u,edge:{line,time:move.ride},depart:move.minutes,train:move.train,terminal:move.terminal});}
+   const nextTransfers=transferCount.get(u)||0;if(nt<(best.get(v)??Infinity)||(nt===best.get(v)&&nextTransfers<(transferCount.get(v)??Infinity))){best.set(v,nt);transferCount.set(v,nextTransfers);prev.set(v,{from:u,edge:{line,time:move.ride},depart:move.minutes,train:move.train,terminal:move.terminal});}
   }
   // Transfer at the same station; five minutes are required before boarding the next line.
-  for(const e of graph.get(u)||[]){if(!e.transfer)continue;const v=e.to,nt=arrival+TRANSFER_MINUTES;if(nt<(best.get(v)??Infinity)){best.set(v,nt);prev.set(v,{from:u,edge:{line:'환승',time:TRANSFER_MINUTES,transfer:true},depart:arrival});}}
+  for(const e of graph.get(u)||[]){if(!e.transfer)continue;const v=e.to,nt=arrival+TRANSFER_MINUTES,nextTransfers=(transferCount.get(u)||0)+1;if(nt<(best.get(v)??Infinity)||(nt===best.get(v)&&nextTransfers<(transferCount.get(v)??Infinity))){best.set(v,nt);transferCount.set(v,nextTransfers);prev.set(v,{from:u,edge:{line:'환승',time:TRANSFER_MINUTES,transfer:true},depart:arrival});}}
  }
 }
 function findLatestFeasibleTrain(from,to,day){
